@@ -39,7 +39,6 @@ function App() {
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <SnackbarProvider maxSnack={3} anchorOrigin={{ vertical: 'top', horizontal: 'right' }}>
-        <BrowserRouter>
           <Routes>
             <Route
               path="/login"
@@ -59,7 +58,6 @@ function App() {
             />
             <Route path="*" element={<NotFound />} />
           </Routes>
-        </BrowserRouter>
       </SnackbarProvider>
     </ThemeProvider>
   );
