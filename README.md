@@ -19,12 +19,12 @@ Install the dependencies:
 npm install
 ```
 
-The Vite development server includes an in-memory mock authentication API. Leave `VITE_API_URL` unset to use it. A demo account is available:
+Local development uses a built-in mock authentication API when `VITE_API_URL` is unset. A demo account is available:
 
 - Email: `admin@hostelhub.local`
 - Password: `Password123!`
 
-You can also register an account from the app. Mock users and tokens are stored in memory and reset when the Vite server restarts. To use another API during development, set `VITE_API_URL` in `.env.local` to its base URL and restart Vite.
+You can also register an account from the app. Mock accounts exist only for the current browser session and are reset when the page reloads. To use a real API during development, set `VITE_API_URL` in `.env.local` to its base URL and restart Vite. You can explicitly enable mock mode with `VITE_USE_MOCK_API=true`; do not enable it for production authentication.
 
 Start the development server:
 
@@ -52,9 +52,10 @@ The package manifest is the source of truth for dependency versions and scripts:
 
 ## Current routes
 
+- `/` — public landing page
 - `/login` — sign-in form
 - `/register` — registration form
-- `/` — protected dashboard
+- `/dashboard` — protected dashboard
 - Other paths — not-found page
 
 ## Authentication API
@@ -65,7 +66,7 @@ The frontend calls these endpoints on the configured API server:
 - `POST /api/auth/register`
 - `POST /api/auth/logout`
 
-The API must implement the request and response contract expected by the frontend. Vite provides development-only mock routes for local use; no production backend implementation is included in this repository. For a separately hosted API, configure it to allow requests from the deployed frontend origin. The frontend stores the auth token in browser `localStorage` and sends it as a bearer token.
+In mock mode, the frontend provides local responses for these authentication endpoints. Otherwise, the API must implement the request and response contract expected by the frontend; no backend implementation is included in this repository. For a separately hosted API, configure it to allow requests from the deployed frontend origin. The frontend stores the auth token in browser `localStorage` and sends it as a bearer token.
 
 `VITE_API_URL` is embedded in the client-side build and is visible to users. Do not put secrets in frontend environment variables.
 
@@ -90,7 +91,7 @@ This frontend is a static single-page application. It needs a static web host or
 5. Deploy the project. Vercel will provide a public `*.vercel.app` URL with HTTPS. To use your own domain, add it under the project's Domains settings and follow the DNS instructions Vercel provides.
 6. Confirm the authentication API allows the deployed frontend origin through CORS. If you use a custom domain, allow that origin as well.
 
-The included [vercel.json](vercel.json) rewrites browser routes to `index.html`, allowing direct visits and refreshes on `/login` and `/register`. If you change `VITE_API_URL`, trigger a new deployment for the change to take effect.
+Configure the static host to serve `index.html` for client-side routes, allowing direct visits and refreshes on `/login`, `/register`, and `/dashboard`. If you change `VITE_API_URL`, trigger a new deployment for the change to take effect.
 
 For a local production-build check before pushing, run:
 

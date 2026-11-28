@@ -50,7 +50,7 @@ const Login = () => {
       setIsAuthenticated(true);
 
       enqueueSnackbar('Login successful!', { variant: 'success' });
-      navigate('/');
+      navigate('/dashboard');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Login failed';
       setError(message);

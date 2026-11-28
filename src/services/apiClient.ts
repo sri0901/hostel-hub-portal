@@ -1,6 +1,10 @@
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
+import { mockApiAdapter } from './mockApiAdapter';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001';
+const useMockApi =
+  import.meta.env.VITE_USE_MOCK_API === 'true' ||
+  (import.meta.env.DEV && !import.meta.env.VITE_API_URL);
 
 const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
@@ -8,6 +12,10 @@ const apiClient: AxiosInstance = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
+if (useMockApi) {
+  apiClient.defaults.adapter = mockApiAdapter;
+}
 
 apiClient.interceptors.request.use(
   (config) => {

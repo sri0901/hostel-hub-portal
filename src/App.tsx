@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { SnackbarProvider } from 'notistack';
@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks';
 import Login from '@/pages/Login';
 import Register from '@/pages/Register';
 import Dashboard from '@/pages/Dashboard';
+import Landing from '@/pages/Landing';
 import NotFound from '@/pages/NotFound';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Box, CircularProgress } from '@mui/material';
@@ -42,19 +43,16 @@ function App() {
           <Routes>
             <Route
               path="/login"
-              element={isAuthenticated ? <Navigate to="/" /> : <Login />}
+              element={isAuthenticated ? <Navigate to="/dashboard" /> : <Login />}
             />
             <Route
               path="/register"
-              element={isAuthenticated ? <Navigate to="/" /> : <Register />}
+              element={isAuthenticated ? <Navigate to="/dashboard" /> : <Register />}
             />
+            <Route path="/" element={<Landing />} />
             <Route
-              path="/"
-              element={
-                <ProtectedRoute>
-                  <Dashboard />
-                </ProtectedRoute>
-              }
+              path="/dashboard"
+              element={<ProtectedRoute><Dashboard /></ProtectedRoute>}
             />
             <Route path="*" element={<NotFound />} />
           </Routes>

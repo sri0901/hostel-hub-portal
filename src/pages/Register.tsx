@@ -52,7 +52,7 @@ const Register = () => {
       setIsAuthenticated(true);
 
       enqueueSnackbar('Registration successful!', { variant: 'success' });
-      navigate('/');
+      navigate('/dashboard');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Registration failed';
       setError(message);

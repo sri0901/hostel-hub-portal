@@ -1,6 +1,8 @@
 # Planned Features
 
-The items below describe proposed product areas. They are not implemented or connected to backend services in the current frontend.
+The frontend includes sign-in and registration screens with a development mock authentication API, plus a protected dashboard shell. The mock API supports the current authentication flows only; it is not a production authentication service.
+
+Dashboard module tiles are presentation-only, and the displayed statistics are hardcoded sample values. The product areas below are not implemented as usable workflows or connected to application data.
 
 ## Hostel operations
 
