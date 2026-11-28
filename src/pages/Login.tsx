@@ -117,8 +117,9 @@ const Login = () => {
           {showMockCredentials && (
             <div className="role-login__demo">
               <strong>Development demo accounts</strong>
-              <span>Staff: admin@hostelhub.local / Password123!</span>
-              <span>Resident: resident@hostelhub.local / Resident123!</span>
+              <span>Admin: admin@hostelhub.com / Admin123!</span>
+              <span>Manager: manager@hostelhub.com / Manager123!</span>
+              <span>Resident: resident@hostelhub.com / Resident123!</span>
             </div>
           )}
           <p className="role-login__register">

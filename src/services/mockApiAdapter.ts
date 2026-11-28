@@ -57,7 +57,7 @@ const createInitialDatabase = (): MockDatabase => {
       { id: 'room-202', roomNumber: '202', floor: 2, capacity: 3, occupancy: 0, roomType: 'triple', rentAmount: 10000, status: 'maintenance', amenities: ['Wi-Fi'], createdAt, updatedAt },
     ],
     residents: [
-      { id: 'resident-1001', userId: 'user-1001', fullName: 'Ananya Rao', email: 'resident@hostelhub.local', phone: '+91 98765 43210', roomId: 'room-101', checkInDate: daysFromToday(-42), emergencyContact: '+91 98765 40001', idProof: 'ID-1001', status: 'active', createdAt, updatedAt },
+      { id: 'resident-1001', userId: 'user-1001', fullName: 'Ananya Rao', email: 'resident@hostelhub.com', phone: '+91 98765 43210', roomId: 'room-101', checkInDate: daysFromToday(-42), emergencyContact: '+91 98765 40001', idProof: 'ID-1001', status: 'active', createdAt, updatedAt },
       { id: 'resident-1002', userId: 'user-1002', fullName: 'Kiran Mehta', email: 'kiran@example.com', phone: '+91 98765 43211', roomId: 'room-101', checkInDate: daysFromToday(-30), emergencyContact: '+91 98765 40002', idProof: 'ID-1002', status: 'active', createdAt, updatedAt },
       { id: 'resident-1003', userId: 'user-1003', fullName: 'Sana Iyer', email: 'sana@example.com', phone: '+91 98765 43212', roomId: 'room-102', checkInDate: daysFromToday(-20), emergencyContact: '+91 98765 40003', idProof: 'ID-1003', status: 'active', createdAt, updatedAt },
       { id: 'resident-1004', userId: 'user-1004', fullName: 'Dev Shah', email: 'dev@example.com', phone: '+91 98765 43213', roomId: 'room-102', checkInDate: daysFromToday(-8), checkOutDate: daysFromToday(3), emergencyContact: '+91 98765 40004', idProof: 'ID-1004', status: 'checkout-pending', createdAt, updatedAt },
@@ -127,6 +127,11 @@ const getDatabase = (): MockDatabase => {
       resourceNames.every((name) => Array.isArray((parsed as MockDatabase)[name]))
     ) {
       database = parsed as MockDatabase;
+      const demoResident = database.residents.find((resident) => resident.id === 'resident-1001');
+      if (demoResident?.email === 'resident@hostelhub.local') {
+        demoResident.email = 'resident@hostelhub.com';
+        localStorage.setItem('hostelHubMockData', JSON.stringify(database));
+      }
       return database;
     }
   } catch {
@@ -148,7 +153,7 @@ const persistDatabase = (data: MockDatabase): void => {
 const isResourceName = (value: string): value is ResourceName =>
   resourceNames.some((name) => name === value);
 
-const demoEmail = 'admin@hostelhub.local';
+const demoEmail = 'admin@hostelhub.com';
 const demoAccount: MockAccount = {
   user: {
     id: 'demo-admin',
@@ -159,10 +164,24 @@ const demoAccount: MockAccount = {
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   },
-  password: 'Password123!',
+  password: 'Admin123!',
 };
 
-const residentEmail = 'resident@hostelhub.local';
+const managerEmail = 'manager@hostelhub.com';
+const managerDemoAccount: MockAccount = {
+  user: {
+    id: 'demo-manager',
+    email: managerEmail,
+    fullName: 'Hostel Hub Manager',
+    phone: '+91 98765 43216',
+    role: 'manager',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+  password: 'Manager123!',
+};
+
+const residentEmail = 'resident@hostelhub.com';
 const residentDemoAccount: MockAccount = {
   user: {
     id: 'user-1001',
@@ -178,6 +197,7 @@ const residentDemoAccount: MockAccount = {
 
 const accounts = new Map<string, MockAccount>([
   [demoEmail, demoAccount],
+  [managerEmail, managerDemoAccount],
   [residentEmail, residentDemoAccount],
 ]);
 const tokens = new Map<string, string>();

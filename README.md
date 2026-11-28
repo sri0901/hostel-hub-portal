@@ -19,12 +19,17 @@ npm install
 
 Local development uses a built-in mock authentication API when `VITE_API_URL` is unset. A demo account is available:
 
-- Email: `admin@hostelhub.local`
-- Password: `Password123!`
+- Email: `admin@hostelhub.com`
+- Password: `Admin123!`
+
+Manager demo account:
+
+- Email: `manager@hostelhub.com`
+- Password: `Manager123!`
 
 Resident demo account:
 
-- Email: `resident@hostelhub.local`
+- Email: `resident@hostelhub.com`
 - Password: `Resident123!`
 
 New accounts require an invitation. Mock invitations and operational records persist in browser `localStorage`; registered mock accounts store password hashes, while the built-in demo accounts are seeded by the mock adapter. To use a real API during development, set `VITE_API_URL` in `.env.local` to its base URL and restart Vite. You can explicitly enable mock mode with `VITE_USE_MOCK_API=true`; do not enable it for production authentication.
