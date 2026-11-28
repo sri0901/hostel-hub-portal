@@ -27,7 +27,7 @@ Resident demo account:
 - Email: `resident@hostelhub.local`
 - Password: `Resident123!`
 
-You can also register an account from the app. Mock accounts exist only in memory and reset when the page reloads; operational mock records persist in browser `localStorage`. To use a real API during development, set `VITE_API_URL` in `.env.local` to its base URL and restart Vite. You can explicitly enable mock mode with `VITE_USE_MOCK_API=true`; do not enable it for production authentication.
+New accounts require an invitation. Mock invitations and operational records persist in browser `localStorage`; registered mock accounts store password hashes, while the built-in demo accounts are seeded by the mock adapter. To use a real API during development, set `VITE_API_URL` in `.env.local` to its base URL and restart Vite. You can explicitly enable mock mode with `VITE_USE_MOCK_API=true`; do not enable it for production authentication.
 
 Start the development server:
 
@@ -56,12 +56,11 @@ The package manifest is the source of truth for dependency versions and scripts:
 ## Current routes
 
 - `/` — public landing page
-- `/login` — choose staff or resident sign-in
-- `/login/staff` — admin and manager sign-in
-- `/login/resident` — resident sign-in
-- `/register` — registration form
+- `/login` — shared sign-in; access is determined by the authenticated account
+- `/register?invite=...` — invitation-based account activation
 - `/dashboard` — protected dashboard
 - `/modules/rooms`, `/modules/residents`, `/modules/bookings`, `/modules/billing`, `/modules/documents`, `/modules/analytics` — protected management modules
+- `/admin/staff` — admin-only manager invitations
 - Other paths — not-found page
 
 ## Authentication API
@@ -71,10 +70,14 @@ The frontend calls these endpoints on the configured API server:
 - `POST /api/auth/login`
 - `POST /api/auth/register`
 - `POST /api/auth/logout`
+- `GET /api/invitations/:token`
+- `POST /api/invitations`
+- `GET /api/invitations`
+- `DELETE /api/invitations/:id`
 
-In mock mode, the frontend provides local responses for these authentication endpoints. Otherwise, the API must implement the request and response contract expected by the frontend; no backend implementation is included in this repository. For a separately hosted API, configure it to allow requests from the deployed frontend origin. The frontend stores the auth token in browser `localStorage` and sends it as a bearer token.
+In mock mode, the frontend provides local responses for these endpoints. Registration requires a valid, unexpired, unused invitation; the role is assigned from the invitation, never from a form field. Admins can invite managers or residents; managers can invite a resident record whose email matches the invitation. Otherwise, the API must implement the request and response contract expected by the frontend; no backend implementation is included in this repository. For a separately hosted API, configure it to allow requests from the deployed frontend origin. The frontend stores the auth token in browser `localStorage` and sends it as a bearer token.
 
-Mock mode also provides list, create, update, and delete endpoints for rooms, residents, bookings, invoices, payments, and documents. The mock workspace is saved in browser `localStorage`; uploaded files are limited to 1 MB. Production integration must provide equivalent APIs and durable, access-controlled document storage.
+Mock mode also provides list, create, update, and delete endpoints for rooms, residents, bookings, invoices, payments, and documents. Resident API reads are scoped to the signed-in resident and are read-only; admin/manager UI access is guarded separately. These browser-side checks are for development only. Production APIs must enforce role and record ownership on every request and provide durable, access-controlled document storage. Uploaded mock files are limited to 1 MB.
 
 `VITE_API_URL` is embedded in the client-side build and is visible to users. Do not put secrets in frontend environment variables.
 
@@ -84,7 +87,8 @@ This frontend is a static single-page application. It needs a static web host or
 
 ### Before release
 
-- Deploy the authentication API and verify that it implements `POST /api/auth/login`, `POST /api/auth/register`, and `POST /api/auth/logout` with the request and response contract used by the frontend. Login and registration expect a response containing a `token` and `user`.
+- Deploy the API and verify that it implements the authentication, invitation, and operational resource endpoints with the request and response contracts used by the frontend. Registration must validate invitation expiry, use, email binding, and assigned role.
+- Enforce roles and resident-record ownership in the API on every request. Do not rely on the frontend route guards for authorization.
 - Configure the API for the production frontend origin. For cross-origin requests, allow the required `Authorization` and `Content-Type` headers and handle CORS preflight requests.
 - Choose HTTPS URLs for both the frontend and API. Browsers block insecure API calls from an HTTPS frontend.
 - Set `VITE_API_URL` in the build environment to the API base URL, for example `https://api.example.com`. This value is compiled into the frontend at build time, so changing a hosting environment variable after the build requires rebuilding and redeploying.
@@ -99,7 +103,7 @@ This frontend is a static single-page application. It needs a static web host or
 5. Deploy the project. Vercel will provide a public `*.vercel.app` URL with HTTPS. To use your own domain, add it under the project's Domains settings and follow the DNS instructions Vercel provides.
 6. Confirm the authentication API allows the deployed frontend origin through CORS. If you use a custom domain, allow that origin as well.
 
-Configure the static host to serve `index.html` for client-side routes, allowing direct visits and refreshes on `/login`, `/register`, `/dashboard`, and `/modules/*`. If you change `VITE_API_URL`, trigger a new deployment for the change to take effect.
+Configure the static host to serve `index.html` for client-side routes, allowing direct visits and refreshes on `/login`, `/register`, `/dashboard`, `/modules/*`, and `/admin/staff`. If you change `VITE_API_URL`, trigger a new deployment for the change to take effect.
 
 For a local production-build check before pushing, run:
 
@@ -115,15 +119,16 @@ npm run preview
 
 Before announcing the app to users, verify the deployed URL in a browser:
 
-1. Load `/login` and `/register` directly, then refresh each route; confirm the host serves the app rather than a 404.
-2. Register or sign in with a test account; confirm the browser reaches the protected dashboard and the API requests succeed.
+1. Load `/login` and an invitation link directly, then refresh each route; confirm the host serves the app rather than a 404.
+2. Sign in with a test account or accept a valid invitation; confirm the browser reaches the dashboard and the API requests succeed.
 3. Sign out, then open `/` directly; confirm unauthenticated users are sent to `/login`.
 4. Check browser developer tools for CORS, mixed-content, failed API, and missing-asset errors.
-5. Confirm the production API is configured for the correct frontend origin and that its credentials and data are managed securely.
+5. Confirm a resident can read only their own records and cannot access management or another resident's records.
+6. Confirm the production API is configured for the correct frontend origin and that its credentials and data are managed securely.
 
 The frontend stores its bearer token in `localStorage`, which is accessible to JavaScript running on the page. Apply strong XSS prevention and review whether this storage approach meets your security requirements. Moving tokens to `httpOnly` cookies requires coordinated frontend and API changes.
 
-Room, resident, booking, billing, document, and analytics features currently use mock data and are not connected to production services; see [FEATURES_PLANNED.md](FEATURES_PLANNED.md). Deploying the frontend and authentication API does not make those modules production-ready.
+Room, resident, booking, billing, document, analytics, and invitation features currently use mock data and are not connected to production services; see [FEATURES_PLANNED.md](FEATURES_PLANNED.md). Deploying the frontend and authentication API does not make those modules production-ready.
 
 ## License
 

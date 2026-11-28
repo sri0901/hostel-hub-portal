@@ -8,24 +8,34 @@ export const useAuth = () => {
   const { user, token, isAuthenticated, setUser, setToken, setIsAuthenticated, setIsLoading, logout } = useAuthStore();
 
   useEffect(() => {
+    let active = true;
     const initAuth = async () => {
       const storedToken = localStorage.getItem('authToken');
-      const storedUser = localStorage.getItem('user');
 
-      if (storedToken && storedUser) {
+      if (storedToken) {
         try {
+          const currentUser = await authService.getCurrentUser();
+          if (!active) return;
           setToken(storedToken);
-          setUser(JSON.parse(storedUser));
+          setUser(currentUser);
+          localStorage.setItem('user', JSON.stringify(currentUser));
           setIsAuthenticated(true);
         } catch (error) {
+          if (!active) return;
           console.error('Failed to restore auth:', error);
-          handleLogout();
+          localStorage.removeItem('authToken');
+          localStorage.removeItem('user');
+          logout();
         }
+      } else {
+        logout();
       }
-      setIsLoading(false);
+
+      if (active) setIsLoading(false);
     };
 
-    initAuth();
+    void initAuth();
+    return () => { active = false; };
   }, []);
 
   const handleLogout = async () => {

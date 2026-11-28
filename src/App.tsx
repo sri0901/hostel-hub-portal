@@ -9,6 +9,7 @@ import Register from '@/pages/Register';
 import Dashboard from '@/pages/Dashboard';
 import Landing from '@/pages/Landing';
 import Management from '@/pages/Management';
+import AdminStaff from '@/pages/AdminStaff';
 import NotFound from '@/pages/NotFound';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Box, CircularProgress } from '@mui/material';
@@ -47,14 +48,6 @@ function App() {
               element={isAuthenticated ? <Navigate to="/dashboard" /> : <Login />}
             />
             <Route
-              path="/login/staff"
-              element={isAuthenticated ? <Navigate to="/dashboard" /> : <Login audience="staff" />}
-            />
-            <Route
-              path="/login/resident"
-              element={isAuthenticated ? <Navigate to="/dashboard" /> : <Login audience="resident" />}
-            />
-            <Route
               path="/register"
               element={isAuthenticated ? <Navigate to="/dashboard" /> : <Register />}
             />
@@ -68,6 +61,14 @@ function App() {
               element={
                 <ProtectedRoute allowedRoles={['admin', 'manager']}>
                   <Management />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/staff"
+              element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <AdminStaff />
                 </ProtectedRoute>
               }
             />

@@ -410,6 +410,20 @@
   color: var(--login-ink);
 }
 
+.role-login__register {
+  margin: 22px 0 0;
+  color: #647168;
+  font-size: 13px;
+  text-align: center;
+}
+
+.role-login__register a {
+  color: var(--login-forest);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @keyframes login-enter {
   from { transform: translateY(12px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }

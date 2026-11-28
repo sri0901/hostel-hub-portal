@@ -7,10 +7,11 @@ export interface LoginRequest {
 }
 
 export interface RegisterRequest {
+  invitationToken: string;
   email: string;
   password: string;
-  fullName: string;
-  phone: string;
+  fullName?: string;
+  phone?: string;
 }
 
 export interface AuthResponse {

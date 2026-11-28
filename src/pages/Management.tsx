@@ -36,10 +36,12 @@ import {
   DeleteOutline as DeleteIcon,
   DownloadOutlined as DownloadIcon,
   EditOutlined as EditIcon,
+  PersonAddAlt1 as InviteIcon,
   Search as SearchIcon,
 } from '@mui/icons-material';
 import { useSnackbar } from 'notistack';
 import Navbar from '@/components/Navbar';
+import { invitationService } from '@/services/invitationService';
 import { HostelResource, hostelService } from '@/services/hostelService';
 
 type ModuleKey = 'rooms' | 'residents' | 'bookings' | 'billing' | 'documents' | 'analytics';
@@ -311,6 +313,7 @@ const Management = () => {
   const [editing, setEditing] = useState<ModuleRecord | null>(null);
   const [saving, setSaving] = useState(false);
   const [formValues, setFormValues] = useState<Record<string, unknown>>({});
+  const [invitationUrl, setInvitationUrl] = useState('');
 
   useEffect(() => {
     let mounted = true;
@@ -444,15 +447,25 @@ const Management = () => {
 
     setSaving(true);
     try {
+      let invitationLink = '';
       if (editing) {
         await hostelService.update<ModuleRecord>(activeResource, editing.id, values);
         enqueueSnackbar(`${config.title} record updated.`, { variant: 'success' });
       } else {
-        await hostelService.create<ModuleRecord>(activeResource, values);
+        const createdRecord = await hostelService.create<ModuleRecord>(activeResource, values);
+        if (activeResource === 'residents') {
+          const invitation = await invitationService.create({
+            email: String(values.email),
+            role: 'resident',
+            residentId: createdRecord.id,
+          });
+          invitationLink = `${window.location.origin}/register?invite=${encodeURIComponent(invitation.token)}`;
+        }
         enqueueSnackbar(`${config.title} record created.`, { variant: 'success' });
       }
       await refreshWorkspace();
       closeEditor();
+      if (invitationLink) setInvitationUrl(invitationLink);
     } catch (error) {
       enqueueSnackbar(error instanceof Error ? error.message : 'Could not save this record.', { variant: 'error' });
     } finally {
@@ -468,6 +481,19 @@ const Management = () => {
       enqueueSnackbar('Record deleted.', { variant: 'success' });
     } catch {
       enqueueSnackbar('Could not delete this record.', { variant: 'error' });
+    }
+  };
+
+  const handleResidentInvite = async (record: ModuleRecord) => {
+    try {
+      const invitation = await invitationService.create({
+        email: String(record.email),
+        role: 'resident',
+        residentId: record.id,
+      });
+      setInvitationUrl(`${window.location.origin}/register?invite=${encodeURIComponent(invitation.token)}`);
+    } catch (error) {
+      enqueueSnackbar(error instanceof Error ? error.message : 'Could not create the resident invitation.', { variant: 'error' });
     }
   };
 
@@ -585,6 +611,13 @@ const Management = () => {
                         </TableCell>
                       ))}
                       <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                        {activeResource === 'residents' && String(record.userId ?? '').startsWith('mock-user-') && (
+                          <Tooltip title="Create or renew resident invitation">
+                            <IconButton size="small" aria-label="Create or renew resident invitation" onClick={() => handleResidentInvite(record)}>
+                              <InviteIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        )}
                         {activeResource === 'documents' && typeof record.dataUrl === 'string' && (
                           <Tooltip title="Download file">
                             <IconButton component="a" href={record.dataUrl} download={String(record.fileName ?? record.name)} size="small" aria-label="Download file">
@@ -675,6 +708,25 @@ const Management = () => {
           </Box>
         </Dialog>
       )}
+
+      <Dialog open={Boolean(invitationUrl)} onClose={() => setInvitationUrl('')} fullWidth maxWidth="sm">
+        <DialogTitle>Resident invitation created</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Share this one-time link with the resident. It expires in seven days.
+          </Typography>
+          <TextField fullWidth size="small" value={invitationUrl} InputProps={{ readOnly: true }} />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button onClick={() => setInvitationUrl('')}>Close</Button>
+          <Button
+            variant="contained"
+            onClick={() => navigator.clipboard.writeText(invitationUrl).then(() => enqueueSnackbar('Invitation link copied.', { variant: 'success' }))}
+          >
+            Copy invitation link
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };
