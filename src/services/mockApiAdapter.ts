@@ -540,6 +540,101 @@ export const mockApiAdapter: AxiosAdapter = async (config) => {
       errorMessage = 'Method is not supported for this invitation endpoint';
       data = { message: errorMessage };
     }
+  } else if (pathSegments[0] === 'api' && pathSegments[1] === 'resident') {
+    const actor = getAccountForRequest(config);
+    const database = getDatabase();
+    const resident = actor?.user.role === 'resident'
+      ? database.residents.find((record) =>
+          record.userId === actor.user.id || record.email === actor.user.email
+        )
+      : undefined;
+
+    if (!actor) {
+      status = 401;
+      errorMessage = 'Sign in is required';
+      data = { message: errorMessage };
+    } else if (actor.user.role !== 'resident' || !resident) {
+      status = 403;
+      errorMessage = 'This action is available to linked resident accounts only';
+      data = { message: errorMessage };
+    } else if (method === 'post' && pathSegments[2] === 'checkout-request') {
+      const requestedDate = typeof payload.requestedDate === 'string'
+        ? payload.requestedDate
+        : new Date().toISOString().slice(0, 10);
+      const today = new Date().toISOString().slice(0, 10);
+
+      if (resident.status !== 'active') {
+        status = 409;
+        errorMessage = 'Only active stays can request checkout';
+      } else if (!/^\d{4}-\d{2}-\d{2}$/.test(requestedDate) || requestedDate < today) {
+        status = 400;
+        errorMessage = 'Choose a valid checkout date that is not in the past';
+      } else {
+        resident.status = 'checkout-pending';
+        resident.checkOutDate = requestedDate;
+        resident.updatedAt = new Date().toISOString();
+        persistDatabase(database);
+        data = { resident, message: 'Checkout request sent to hostel staff' };
+      }
+
+      if (status >= 400) data = { message: errorMessage };
+    } else if (method === 'post' && pathSegments[2] === 'payment-intents') {
+      const invoiceId = typeof payload.invoiceId === 'string' ? payload.invoiceId : '';
+      const paymentMethod = payload.paymentMethod;
+      const invoice = database.invoices.find((record) =>
+        record.id === invoiceId && record.residentId === resident.id
+      );
+      const duplicateIntent = database.payments.some((record) =>
+        record.invoiceId === invoiceId &&
+        record.residentId === resident.id &&
+        record.status === 'pending'
+      );
+      const allowedMethods = ['cash', 'card', 'upi', 'bank-transfer'];
+
+      if (!invoice) {
+        status = 404;
+        errorMessage = 'Invoice not found for this resident';
+      } else if (duplicateIntent) {
+        status = 409;
+        errorMessage = 'A payment for this invoice is already awaiting review';
+      } else if (!allowedMethods.includes(String(paymentMethod))) {
+        status = 400;
+        errorMessage = 'Choose a supported payment method';
+      } else {
+        const paid = database.payments
+          .filter((record) => record.invoiceId === invoice.id && record.status === 'completed')
+          .reduce((sum, record) => sum + Number(record.amount || 0), 0);
+        const balance = Math.max(Number(invoice.amount || 0) - paid, 0);
+
+        if (balance <= 0) {
+          status = 409;
+          errorMessage = 'This invoice has no remaining balance';
+        } else {
+          const now = new Date().toISOString();
+          const payment: MockRecord = {
+            id: `payment-${Date.now()}-${nextRecordId++}`,
+            invoiceId: invoice.id,
+            residentId: resident.id,
+            amount: balance,
+            paymentMethod,
+            transactionId: `MOCK-INTENT-${Date.now()}`,
+            status: 'pending',
+            paidDate: now.slice(0, 10),
+            createdAt: now,
+            updatedAt: now,
+          };
+          database.payments.push(payment);
+          persistDatabase(database);
+          data = { payment, message: 'Payment intent sent to hostel staff for review' };
+        }
+      }
+
+      if (status >= 400) data = { message: errorMessage };
+    } else {
+      status = 405;
+      errorMessage = 'Method is not supported for this resident endpoint';
+      data = { message: errorMessage };
+    }
   } else if (
     pathSegments[0] === 'api' &&
     pathSegments[1] &&

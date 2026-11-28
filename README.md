@@ -79,10 +79,12 @@ The frontend calls these endpoints on the configured API server:
 - `POST /api/invitations`
 - `GET /api/invitations`
 - `DELETE /api/invitations/:id`
+- `POST /api/resident/checkout-request`
+- `POST /api/resident/payment-intents`
 
 In mock mode, the frontend provides local responses for these endpoints. Registration requires a valid, unexpired, unused invitation; the role is assigned from the invitation, never from a form field. Admins can invite managers or residents; managers can invite a resident record whose email matches the invitation. Otherwise, the API must implement the request and response contract expected by the frontend; no backend implementation is included in this repository. For a separately hosted API, configure it to allow requests from the deployed frontend origin. The frontend stores the auth token in browser `localStorage` and sends it as a bearer token.
 
-Mock mode also provides list, create, update, and delete endpoints for rooms, residents, bookings, invoices, payments, and documents. Resident API reads are scoped to the signed-in resident and are read-only; admin/manager UI access is guarded separately. These browser-side checks are for development only. Production APIs must enforce role and record ownership on every request and provide durable, access-controlled document storage. Uploaded mock files are limited to 1 MB.
+Mock mode also provides list, create, update, and delete endpoints for rooms, residents, bookings, invoices, payments, and documents, plus resident-only checkout and payment-intent requests. Residents can read their own data and request service actions; only admins/managers can mutate operational records or confirm payments. Admins can invite managers and residents; managers can invite residents. These browser-side mock checks are for development only. Production APIs must enforce role and record ownership on every request and provide durable, access-controlled document storage. Uploaded mock files are limited to 1 MB.
 
 `VITE_API_URL` is embedded in the client-side build and is visible to users. Do not put secrets in frontend environment variables.
 

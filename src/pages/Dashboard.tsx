@@ -9,15 +9,26 @@ import {
   CardContent,
   CircularProgress,
   Container,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControl,
   Grid,
+  InputLabel,
+  MenuItem,
   Paper,
+  Select,
   Stack,
+  TextField,
   Typography,
 } from '@mui/material';
 import Navbar from '@/components/Navbar';
 import { useAuth } from '@/hooks';
 import { hostelService } from '@/services/hostelService';
+import { residentService, ResidentPaymentMethod } from '@/services/residentService';
 import { Booking, HostelDocument, Invoice, Payment, Resident, Room, User } from '@/types';
+import { useSnackbar } from 'notistack';
 import {
   Home as HomeIcon,
   People as PeopleIcon,
@@ -258,6 +269,7 @@ interface ResidentWorkspaceData {
 }
 
 const ResidentWorkspace = ({ user }: ResidentWorkspaceProps) => {
+  const { enqueueSnackbar } = useSnackbar();
   const [data, setData] = useState<ResidentWorkspaceData>({
     resident: null,
     room: null,
@@ -268,6 +280,11 @@ const ResidentWorkspace = ({ user }: ResidentWorkspaceProps) => {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [checkoutDialogOpen, setCheckoutDialogOpen] = useState(false);
+  const [checkoutDate, setCheckoutDate] = useState(new Date().toISOString().slice(0, 10));
+  const [paymentInvoice, setPaymentInvoice] = useState<Invoice | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<ResidentPaymentMethod>('upi');
+  const [actionLoading, setActionLoading] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -319,6 +336,38 @@ const ResidentWorkspace = ({ user }: ResidentWorkspaceProps) => {
     return Math.max(invoice.amount - paid, 0);
   };
 
+  const handleCheckoutRequest = async () => {
+    setActionLoading(true);
+    try {
+      const response = await residentService.requestCheckout(checkoutDate);
+      setData((current) => ({
+        ...current,
+        resident: current.resident ? { ...current.resident, ...response.resident } : null,
+      }));
+      setCheckoutDialogOpen(false);
+      enqueueSnackbar('Checkout request sent to hostel staff.', { variant: 'success' });
+    } catch (requestError) {
+      enqueueSnackbar(requestError instanceof Error ? requestError.message : 'Could not submit the checkout request.', { variant: 'error' });
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handlePaymentIntent = async () => {
+    if (!paymentInvoice) return;
+    setActionLoading(true);
+    try {
+      const response = await residentService.createPaymentIntent(paymentInvoice.id, paymentMethod);
+      setData((current) => ({ ...current, payments: [...current.payments, response.payment] }));
+      setPaymentInvoice(null);
+      enqueueSnackbar('Payment submitted for staff review.', { variant: 'success' });
+    } catch (requestError) {
+      enqueueSnackbar(requestError instanceof Error ? requestError.message : 'Could not submit the payment.', { variant: 'error' });
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   return (
     <Box>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
@@ -335,6 +384,15 @@ const ResidentWorkspace = ({ user }: ResidentWorkspaceProps) => {
                 <Typography variant="body2" sx={{ mt: 0.5 }}>{resident.email}</Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>Stay status: {resident.status.replace(/-/g, ' ')}</Typography>
                 <Typography variant="body2" color="text.secondary">Check-in: {resident.checkInDate}</Typography>
+                {resident.status === 'active' ? (
+                  <Button size="small" variant="outlined" sx={{ mt: 2 }} onClick={() => setCheckoutDialogOpen(true)}>
+                    Request checkout
+                  </Button>
+                ) : resident.status === 'checkout-pending' ? (
+                  <Typography variant="caption" color="warning.main" sx={{ display: 'block', mt: 2 }}>
+                    Checkout request sent for {resident.checkOutDate}.
+                  </Typography>
+                ) : null}
               </Paper>
             </Grid>
             <Grid item xs={12} md={4}>
@@ -374,6 +432,17 @@ const ResidentWorkspace = ({ user }: ResidentWorkspaceProps) => {
                         <Typography variant="body2">{currency(invoiceBalance(invoice))}</Typography>
                       </Stack>
                       <Typography variant="caption" color="text.secondary">Due {invoice.dueDate} · {invoice.status}</Typography>
+                      {invoiceBalance(invoice) > 0 && (
+                        data.payments.some((payment) => payment.invoiceId === invoice.id && payment.status === 'pending') ? (
+                          <Typography variant="caption" color="warning.main" sx={{ display: 'block', mt: 0.5 }}>
+                            Payment intent awaiting staff review.
+                          </Typography>
+                        ) : (
+                          <Button size="small" sx={{ display: 'block', mt: 0.5, px: 0 }} onClick={() => setPaymentInvoice(invoice)}>
+                            Submit payment for review
+                          </Button>
+                        )
+                      )}
                     </Box>
                   ))}
                   {!data.bookings.length && !data.invoices.length && <Typography color="text.secondary">No bookings or invoices yet.</Typography>}
@@ -402,6 +471,64 @@ const ResidentWorkspace = ({ user }: ResidentWorkspaceProps) => {
           </Grid>
         </>
       )}
+
+      <Dialog open={checkoutDialogOpen} onClose={() => !actionLoading && setCheckoutDialogOpen(false)} fullWidth maxWidth="xs">
+        <DialogTitle>Request checkout</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            This sends your requested date to hostel staff for confirmation.
+          </Typography>
+          <TextField
+            fullWidth
+            type="date"
+            label="Requested checkout date"
+            value={checkoutDate}
+            onChange={(event) => setCheckoutDate(event.target.value)}
+            inputProps={{ min: new Date().toISOString().slice(0, 10) }}
+            InputLabelProps={{ shrink: true }}
+          />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button onClick={() => setCheckoutDialogOpen(false)} disabled={actionLoading}>Cancel</Button>
+          <Button onClick={handleCheckoutRequest} variant="contained" disabled={actionLoading || !checkoutDate}>
+            {actionLoading ? 'Sending...' : 'Send request'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={Boolean(paymentInvoice)} onClose={() => !actionLoading && setPaymentInvoice(null)} fullWidth maxWidth="xs">
+        <DialogTitle>Submit payment intent</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            This records your intended payment method and balance. Hostel staff must verify receipt before the invoice is marked paid.
+          </Typography>
+          {paymentInvoice && (
+            <>
+              <Typography variant="body2" sx={{ mb: 2 }}>{paymentInvoice.description}: {currency(invoiceBalance(paymentInvoice))}</Typography>
+              <FormControl fullWidth size="small">
+                <InputLabel id="resident-payment-method-label">Payment method</InputLabel>
+                <Select
+                  labelId="resident-payment-method-label"
+                  label="Payment method"
+                  value={paymentMethod}
+                  onChange={(event) => setPaymentMethod(event.target.value as ResidentPaymentMethod)}
+                >
+                  <MenuItem value="upi">UPI</MenuItem>
+                  <MenuItem value="bank-transfer">Bank transfer</MenuItem>
+                  <MenuItem value="card">Card</MenuItem>
+                  <MenuItem value="cash">Cash</MenuItem>
+                </Select>
+              </FormControl>
+            </>
+          )}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, py: 2 }}>
+          <Button onClick={() => setPaymentInvoice(null)} disabled={actionLoading}>Cancel</Button>
+          <Button onClick={handlePaymentIntent} variant="contained" disabled={actionLoading || !paymentInvoice}>
+            {actionLoading ? 'Submitting...' : 'Send for review'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };
