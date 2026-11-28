@@ -1,0 +1,323 @@
+.role-login {
+  --login-ink: var(--brand-ink);
+  --login-forest: var(--brand-forest);
+  --login-paper: var(--brand-paper);
+  --login-acid: var(--brand-lime);
+  min-height: 100vh;
+  color: var(--login-ink);
+  font-family: var(--font-sans);
+}
+
+.role-login * {
+  box-sizing: border-box;
+}
+
+.role-login__switch:hover {
+  color: var(--brand-rust);
+}
+
+.login-eyebrow {
+  margin: 0 0 16px;
+  color: var(--brand-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.role-login__form-wrap h2 {
+  margin: 0;
+  color: var(--login-ink);
+  font-family: var(--font-display);
+  font-size: 58px;
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.role-login__form-wrap h2 em {
+  color: var(--brand-rust);
+  font-weight: 500;
+}
+
+.role-login {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(480px, 1.05fr);
+  background: var(--brand-surface);
+}
+
+.role-login__visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100vh;
+  padding: 36px 8.5%;
+  overflow: hidden;
+  isolation: isolate;
+  color: white;
+  background-color: var(--brand-forest);
+}
+
+.role-login__visual::before,
+.role-login__visual::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+}
+
+.role-login__visual::before {
+  background-image: url('https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=1600&q=85');
+  background-position: center;
+  background-size: cover;
+  animation: login-image-in 850ms ease-out both;
+}
+
+.role-login__visual::after {
+  background: linear-gradient(180deg, rgba(14, 33, 27, 0.47) 0%, rgba(14, 33, 27, 0.12) 34%, rgba(14, 33, 27, 0.8) 100%);
+}
+
+.role-login__brand {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+}
+
+.role-login__visual-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 530px;
+  margin: auto 0;
+  padding: 55px 0;
+  animation: login-enter 700ms 80ms ease-out both;
+}
+
+.role-login__visual-copy p {
+  margin: 0 0 18px;
+  color: var(--login-acid);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.role-login__visual-copy h1 {
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 500;
+  line-height: 1.04;
+}
+
+.role-login__visual-copy h1 em {
+  color: var(--login-acid);
+  font-weight: 500;
+}
+
+.role-login__visual-copy > span {
+  color: rgba(255, 255, 255, 0.83);
+  font-size: 14px;
+}
+
+.role-login__visual-index {
+  position: relative;
+  z-index: 1;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.role-login__visual-index i {
+  padding: 0 5px;
+  color: var(--login-acid);
+  font-style: normal;
+}
+
+.role-login__panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 48px 9%;
+  background: var(--brand-surface);
+}
+
+.role-login__form-wrap {
+  width: min(100%, 430px);
+  animation: login-enter 650ms 120ms ease-out both;
+}
+
+.role-login__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 48px;
+  color: var(--brand-muted);
+  font-size: 12px;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.role-login__switch svg {
+  font-size: 17px;
+}
+
+.role-login__form-wrap h2 {
+  font-size: 48px;
+}
+
+.role-login__intro {
+  margin: 17px 0 27px;
+  color: var(--brand-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.role-login__form {
+  display: grid;
+  gap: 18px;
+}
+
+.role-login__form .MuiOutlinedInput-root {
+  border-radius: 3px;
+  background: #fff;
+}
+
+.role-login__form .MuiButton-root {
+  min-height: 50px;
+  margin-top: 5px;
+  border-radius: 3px;
+  background: var(--login-forest);
+  box-shadow: none;
+}
+
+.role-login__form .MuiButton-root:hover {
+  background: #245342;
+  box-shadow: none;
+}
+
+.role-login__demo {
+  display: grid;
+  gap: 4px;
+  margin-top: 30px;
+  padding: 14px 16px;
+  border-left: 3px solid #9aab87;
+  background: #e8eee1;
+  color: var(--brand-muted);
+  font-size: 12px;
+}
+
+.role-login__demo strong {
+  margin-bottom: 3px;
+  color: var(--login-ink);
+}
+
+.role-login__register {
+  margin: 22px 0 0;
+  color: #647168;
+  font-size: 13px;
+  text-align: center;
+}
+
+.role-login__register a {
+  color: var(--login-forest);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@keyframes login-enter {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes login-image-in {
+  from { transform: scale(1.03); opacity: 0.7; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@media (max-width: 900px) {
+  .role-login {
+    grid-template-columns: minmax(0, 0.9fr) minmax(420px, 1.1fr);
+  }
+
+  .role-login__visual-copy h1 {
+    font-size: 42px;
+  }
+
+  .role-login__panel {
+    padding-right: 7%;
+    padding-left: 7%;
+  }
+}
+
+@media (max-width: 700px) {
+  .role-login {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .role-login__visual {
+    flex: 0 0 auto;
+    min-height: 250px;
+    padding: 22px 24px;
+  }
+
+  .role-login__visual-copy {
+    margin: 20px 0 0;
+    padding: 12px 0;
+  }
+
+  .role-login__visual-copy p {
+    margin-bottom: 8px;
+  }
+
+  .role-login__visual-copy h1 {
+    margin-bottom: 8px;
+    font-size: 34px;
+  }
+
+  .role-login__visual-copy > span {
+    font-size: 12px;
+  }
+
+  .role-login__visual-index {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+  }
+
+  .role-login__panel {
+    align-items: flex-start;
+    min-height: auto;
+    flex: 1;
+    padding: 0 24px 40px;
+  }
+
+  .role-login__form-wrap {
+    padding-top: 26px;
+  }
+
+  .role-login__switch {
+    margin-bottom: 30px;
+  }
+}
+
+@media (max-width: 420px) {
+  .role-login__visual-copy h1 {
+    font-size: 30px;
+  }
+
+  .role-login__form-wrap h2 {
+    font-size: 41px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-login *,
+  .role-login *::before,
+  .role-login *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
