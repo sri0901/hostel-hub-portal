@@ -1,188 +1,121 @@
-# Hostel Hub Portal - Microservices Architecture
+# Hostel Hub Portal
 
-A comprehensive web application for managing PG (Paying Guest) hostels using microservices architecture with separate repositories for each service.
+Hostel Hub Portal is intended to help PG and hostel operators coordinate accommodation operations in one place, including room and bed availability, resident records, reservations, billing, and documents. Its business goal is to simplify property administration and give operators a clearer view of occupancy and day-to-day operations.
 
-## 🏗️ Architecture Overview
+This repository currently provides a frontend shell with sign-in, registration, and a protected dashboard. It does not include backend services.
 
-The system is designed as independent microservices:
+The dashboard's room, resident, booking, billing, document, analytics, and statistics content is static demo UI. Those modules are planned, not connected application features. See [FEATURES_PLANNED.md](FEATURES_PLANNED.md).
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                   Frontend Application                   │
-│              (hostel-hub-frontend repo)                  │
-│        React 18 + TypeScript + Vite + TailwindCSS       │
-└──────────────────────┬──────────────────────────────────┘
-                       │
-        ┌──────────────┼──────────────┐
-        │              │              │
-        ▼              ▼              ▼
-┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-│   Auth API   │ │  Room API    │ │ Resident API │
-│  (Node.js)   │ │  (Node.js)   │ │  (Node.js)   │
-└──────────────┘ └──────────────┘ └──────────────┘
-        │              │              │
-        ▼              ▼              ▼
-┌──────────────┐ ┌──────────────┐ ┌──────────────┐
-│   Booking    │ │   Billing    │ │  Document    │
-│   Service    │ │  Service     │ │  Service     │
-│  (Node.js)   │ │  (Node.js)   │ │  (Node.js)   │
-└──────────────┘ └──────────────┘ └──────────────┘
-```
+## Requirements
 
-## 📦 Services
+- Node.js 18 or newer
+- npm
 
-### 1. Frontend Application
-- **Repository**: `hostel-hub-frontend`
-- **Tech Stack**: React 18, TypeScript, Vite, TailwindCSS, Axios
-- **Port**: 5173
-- **Features**: UI/UX, Authentication, Dashboard, Forms
+## Run locally
 
-### 2. Auth Service (Coming Soon)
-- **Repository**: `hostel-hub-auth-service`
-- **Tech Stack**: Node.js, Express, MongoDB, JWT
-- **Port**: 5001
-- **Features**: User registration, login, JWT tokens, role-based access
+Install the dependencies:
 
-### 3. Room Management Service (Coming Soon)
-- **Repository**: `hostel-hub-room-service`
-- **Tech Stack**: Node.js, Express, MongoDB
-- **Port**: 5002
-- **Features**: Room CRUD, bed management, availability tracking
-
-### 4. Resident Management Service (Coming Soon)
-- **Repository**: `hostel-hub-resident-service`
-- **Tech Stack**: Node.js, Express, MongoDB
-- **Port**: 5003
-- **Features**: Resident profiles, check-in/check-out, documents
-
-### 5. Booking Service (Coming Soon)
-- **Repository**: `hostel-hub-booking-service`
-- **Tech Stack**: Node.js, Express, MongoDB
-- **Port**: 5004
-- **Features**: Booking management, reservations, cancellations
-
-### 6. Billing Service (Coming Soon)
-- **Repository**: `hostel-hub-billing-service`
-- **Tech Stack**: Node.js, Express, MongoDB
-- **Port**: 5005
-- **Features**: Invoices, payment tracking, billing reports
-
-### 7. Document Service (Coming Soon)
-- **Repository**: `hostel-hub-document-service`
-- **Tech Stack**: Node.js, Express, MongoDB
-- **Port**: 5006
-- **Features**: File upload/download, document storage, management
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 18+
-- npm or yarn
-- MongoDB 5.0+ (for backend services)
-
-### Frontend Setup
-
-```bash
-# Clone frontend repository
-git clone https://github.com/sri0901/hostel-hub-frontend.git
-cd hostel-hub-frontend
-
-# Install dependencies
+```sh
 npm install
+```
 
-# Create .env file
-echo "VITE_API_URL=http://localhost:5001" > .env.local
+The Vite development server includes an in-memory mock authentication API. Leave `VITE_API_URL` unset to use it. A demo account is available:
 
-# Start development server
+- Email: `admin@hostelhub.local`
+- Password: `Password123!`
+
+You can also register an account from the app. Mock users and tokens are stored in memory and reset when the Vite server restarts. To use another API during development, set `VITE_API_URL` in `.env.local` to its base URL and restart Vite.
+
+Start the development server:
+
+```sh
 npm run dev
 ```
 
-Frontend will be available at: http://localhost:5173
+Vite prints the local URL when the server starts (normally `http://localhost:5173`).
 
-## 📋 Features
+## Available commands
 
-### Room Management
-- 🛏️ Create and manage hostel rooms
-- 📊 Track room availability
-- 👥 Manage bed allocations
-- 🔄 Real-time availability updates
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Vite development server. |
+| `npm run build` | Type-check and create the production build in `dist/`. |
+| `npm run preview` | Preview the production build locally. |
+| `npm run type-check` | Run the TypeScript compiler without emitting files. |
+| `npm run lint` | Run ESLint on TypeScript and TSX files. |
 
-### Resident Management
-- 👤 Resident profiles and documents
-- 📅 Check-in and check-out management
-- 📄 Document upload and storage
-- 🔍 Search and filter residents
+## Dependencies
 
-### Booking System
-- 📅 Online room booking
-- ✅ Availability checking
-- 🔄 Booking modifications
-- ❌ Cancellation management
+The application uses React 18, React Router, Material UI, Axios, Zustand, Notistack, and date-fns. Emotion provides Material UI styling. Development tooling includes TypeScript, Vite, the React Vite plugin, and ESLint.
 
-### Billing & Payments
-- 💳 Automated billing
-- 📄 Invoice generation
-- 💰 Payment tracking
-- 📊 Financial reports
+The package manifest is the source of truth for dependency versions and scripts: [package.json](package.json).
 
-### Analytics & Dashboard
-- 📊 Occupancy statistics
-- 💹 Revenue tracking
-- 👥 Resident metrics
-- 🔔 Alerts and notifications
+## Current routes
 
-## 🔐 Security Features
+- `/login` — sign-in form
+- `/register` — registration form
+- `/` — protected dashboard
+- Other paths — not-found page
 
-- JWT-based authentication
-- Role-based access control (Admin, Manager, Resident)
-- Secure password hashing
-- Request validation and sanitization
-- CORS protection
-- API rate limiting
+## Authentication API
 
-## 📚 API Documentation
+The frontend calls these endpoints on the configured API server:
 
-Each service will have its own API documentation. See individual service repositories for detailed endpoint specifications.
+- `POST /api/auth/login`
+- `POST /api/auth/register`
+- `POST /api/auth/logout`
 
-## 🛠️ Development
+The API must implement the request and response contract expected by the frontend. Vite provides development-only mock routes for local use; no production backend implementation is included in this repository. For a separately hosted API, configure it to allow requests from the deployed frontend origin. The frontend stores the auth token in browser `localStorage` and sends it as a bearer token.
 
-### Environment Setup
+`VITE_API_URL` is embedded in the client-side build and is visible to users. Do not put secrets in frontend environment variables.
 
-1. Install Node.js 18+
-2. Install MongoDB community edition or use MongoDB Atlas
-3. Clone each microservice repository
+## Production deployment
 
-### Running All Services
+This frontend is a static single-page application. It needs a static web host or CDN; it does not need a Node.js server at runtime. A production login experience also depends on an independently deployed authentication API. This repository does not include that backend.
 
-Each service needs to be run separately:
+### Before release
 
-```bash
-# Terminal 1: Frontend
-cd hostel-hub-frontend
-npm run dev
+- Deploy the authentication API and verify that it implements `POST /api/auth/login`, `POST /api/auth/register`, and `POST /api/auth/logout` with the request and response contract used by the frontend. Login and registration expect a response containing a `token` and `user`.
+- Configure the API for the production frontend origin. For cross-origin requests, allow the required `Authorization` and `Content-Type` headers and handle CORS preflight requests.
+- Choose HTTPS URLs for both the frontend and API. Browsers block insecure API calls from an HTTPS frontend.
+- Set `VITE_API_URL` in the build environment to the API base URL, for example `https://api.example.com`. This value is compiled into the frontend at build time, so changing a hosting environment variable after the build requires rebuilding and redeploying.
+- Do not put credentials, private keys, or other secrets in `VITE_*` variables; frontend configuration is visible to users.
 
-# Terminal 2: Auth Service
-cd hostel-hub-auth-service
-npm run dev
+### Deploy using Vercel
 
-# Terminal 3: Room Service
-cd hostel-hub-room-service
-npm run dev
+1. Deploy the authentication API first and note its HTTPS base URL. The API is not part of this repository; without it, users cannot sign in or register.
+2. Push this repository to GitHub, GitLab, or Bitbucket, then import it as a new project in Vercel.
+3. Use the repository root as the project root and set the build command to `npm run build` and the output directory to `dist`. Vercel can detect Vite automatically; verify these settings before deploying.
+4. In the Vercel project settings, add `VITE_API_URL` with the production API base URL, such as `https://api.example.com`. Add it to the Production environment (and Preview if preview deployments should use an API). Save the variable before deploying because it is embedded during the build.
+5. Deploy the project. Vercel will provide a public `*.vercel.app` URL with HTTPS. To use your own domain, add it under the project's Domains settings and follow the DNS instructions Vercel provides.
+6. Confirm the authentication API allows the deployed frontend origin through CORS. If you use a custom domain, allow that origin as well.
 
-# ... and so on for other services
+The included [vercel.json](vercel.json) rewrites browser routes to `index.html`, allowing direct visits and refreshes on `/login` and `/register`. If you change `VITE_API_URL`, trigger a new deployment for the change to take effect.
+
+For a local production-build check before pushing, run:
+
+```sh
+npm install
+npm run lint
+npm run type-check
+npm run build
+npm run preview
 ```
 
-## 📝 Contributing
+### Verify user access
 
-1. Create a feature branch (`git checkout -b feature/amazing-feature`)
-2. Commit your changes (`git commit -m 'Add amazing feature'`)
-3. Push to the branch (`git push origin feature/amazing-feature`)
-4. Open a Pull Request
+Before announcing the app to users, verify the deployed URL in a browser:
 
-## 📄 License
+1. Load `/login` and `/register` directly, then refresh each route; confirm the host serves the app rather than a 404.
+2. Register or sign in with a test account; confirm the browser reaches the protected dashboard and the API requests succeed.
+3. Sign out, then open `/` directly; confirm unauthenticated users are sent to `/login`.
+4. Check browser developer tools for CORS, mixed-content, failed API, and missing-asset errors.
+5. Confirm the production API is configured for the correct frontend origin and that its credentials and data are managed securely.
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+The frontend stores its bearer token in `localStorage`, which is accessible to JavaScript running on the page. Apply strong XSS prevention and review whether this storage approach meets your security requirements. Moving tokens to `httpOnly` cookies requires coordinated frontend and API changes.
 
-## 📞 Support
+Room, resident, booking, billing, document, and analytics features are not connected to production services in the current app; see [FEATURES_PLANNED.md](FEATURES_PLANNED.md). Deploying the frontend and authentication API does not make those modules available.
 
-For support, please open an issue on the respective service repository.
+## License
+
+See [LICENSE](LICENSE).
