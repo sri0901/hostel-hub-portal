@@ -104,7 +104,7 @@ const AdminStaff = () => {
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#f5f6f7' }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
       <Navbar />
       <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
         <Button component={RouterLink} to="/dashboard" startIcon={<BackIcon />} color="inherit" sx={{ mb: 3 }}>

@@ -1,5 +1,4 @@
 import {
-  Apartment as ApartmentIcon,
   ArrowForward as ArrowForwardIcon,
   ArrowOutward as ArrowOutwardIcon,
   AttachMoney as BillingIcon,
@@ -9,6 +8,7 @@ import {
   People as ResidentsIcon,
 } from '@mui/icons-material';
 import { Link } from 'react-router-dom';
+import BrandLogo from '@/components/BrandLogo';
 import '@/styles/landing.css';
 
 const roadmapItems = [
@@ -30,10 +30,7 @@ const Landing = () => (
       <div className="landing-hero__shade" aria-hidden="true" />
 
       <header className="landing-nav">
-        <Link className="landing-brand" to="/" aria-label="Hostel Hub home">
-          <span className="landing-brand__mark"><ApartmentIcon /></span>
-          <span>hostel<span className="landing-brand__accent">hub</span></span>
-        </Link>
+        <BrandLogo tone="light" className="landing-brand" />
 
         <nav className="landing-nav__links" aria-label="Main navigation">
           <a href="#about">About</a>
@@ -121,10 +118,7 @@ const Landing = () => (
     </section>
 
     <footer className="landing-footer">
-      <Link className="landing-brand landing-brand--footer" to="/">
-        <span className="landing-brand__mark"><ApartmentIcon /></span>
-        <span>hostel<span className="landing-brand__accent">hub</span></span>
-      </Link>
+      <BrandLogo tone="light" className="landing-brand--footer" />
       <p>A little more room for what matters.</p>
       <Link className="landing-footer__top" to="/">Back to top <ArrowOutwardIcon /></Link>
     </footer>

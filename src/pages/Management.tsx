@@ -512,7 +512,7 @@ const Management = () => {
   const occupancyPercent = totalCapacity ? Math.round((occupiedBeds / totalCapacity) * 100) : 0;
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: '#f5f6f7' }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
       <Navbar />
       <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 3 }}>

@@ -1,9 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
-import {
-  Apartment as ApartmentIcon,
-  ArrowForward as ArrowForwardIcon,
-} from '@mui/icons-material';
+import { ArrowForward as ArrowForwardIcon } from '@mui/icons-material';
 import {
   Alert,
   Button,
@@ -13,6 +10,7 @@ import {
 import { useSnackbar } from 'notistack';
 import { authService } from '@/services/authService';
 import { useAuthStore } from '@/store/authStore';
+import BrandLogo from '@/components/BrandLogo';
 import '@/styles/login.css';
 
 const Login = () => {
@@ -65,10 +63,7 @@ const Login = () => {
   return (
     <main className="role-login role-login--staff">
       <aside className="role-login__visual">
-        <RouterLink className="login-brand login-brand--inverse" to="/">
-          <span className="login-brand__mark"><ApartmentIcon /></span>
-          <span>hostel<span>hub</span></span>
-        </RouterLink>
+        <BrandLogo tone="light" className="role-login__brand" />
         <div className="role-login__visual-copy">
           <p>HOSTEL OPERATIONS, MADE CLEARER</p>
           <h1>One place.<br /><em>Access that fits.</em></h1>

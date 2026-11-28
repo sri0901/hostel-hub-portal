@@ -3,15 +3,15 @@ import { createTheme } from '@mui/material/styles';
 const theme = createTheme({
   palette: {
     primary: {
-      main: '#0ea5e9',
-      light: '#7dd3fc',
-      dark: '#0284c7',
+      main: '#183a30',
+      light: '#52786b',
+      dark: '#112b23',
       contrastText: '#fff',
     },
     secondary: {
-      main: '#f97316',
-      light: '#fed7aa',
-      dark: '#c2410c',
+      main: '#b85942',
+      light: '#d18470',
+      dark: '#893e30',
       contrastText: '#fff',
     },
     success: {
@@ -35,20 +35,22 @@ const theme = createTheme({
       dark: '#0891b2',
     },
     background: {
-      default: '#f5f5f5',
+      default: '#f3f2e9',
       paper: '#ffffff',
     },
   },
   typography: {
-    fontFamily: '"Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: '"DM Sans", sans-serif',
     h1: {
       fontSize: '2.5rem',
-      fontWeight: 700,
+      fontFamily: '"Fraunces", Georgia, serif',
+      fontWeight: 500,
       lineHeight: 1.2,
     },
     h2: {
       fontSize: '2rem',
-      fontWeight: 700,
+      fontFamily: '"Fraunces", Georgia, serif',
+      fontWeight: 500,
       lineHeight: 1.3,
     },
     h3: {
@@ -85,13 +87,13 @@ const theme = createTheme({
     },
   },
   shape: {
-    borderRadius: 8,
+    borderRadius: 4,
   },
   components: {
     MuiButton: {
       styleOverrides: {
         root: {
-          borderRadius: 8,
+          borderRadius: 4,
           textTransform: 'none',
           fontWeight: 600,
           padding: '10px 24px',
@@ -107,7 +109,7 @@ const theme = createTheme({
     MuiCard: {
       styleOverrides: {
         root: {
-          borderRadius: 12,
+          borderRadius: 4,
           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
           '&:hover': {
             boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
@@ -119,7 +121,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           '& .MuiOutlinedInput-root': {
-            borderRadius: 8,
+            borderRadius: 4,
           },
         },
       },

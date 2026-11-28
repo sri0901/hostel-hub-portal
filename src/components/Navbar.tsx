@@ -4,7 +4,6 @@ import {
   AppBar,
   Toolbar,
   Box,
-  Button,
   Typography,
   Avatar,
   Menu,
@@ -12,6 +11,7 @@ import {
 } from '@mui/material';
 import { Logout as LogoutIcon } from '@mui/icons-material';
 import { useState } from 'react';
+import BrandLogo from '@/components/BrandLogo';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
@@ -33,21 +33,10 @@ const Navbar = () => {
   };
 
   return (
-    <AppBar position="static" sx={{ backgroundColor: '#fff', color: '#000' }}>
+    <AppBar position="static" color="inherit" sx={{ backgroundColor: 'background.paper', color: 'text.primary' }}>
       <Toolbar>
         <Box display="flex" alignItems="center" gap={2} flex={1}>
-          <Avatar
-            sx={{
-              bgcolor: 'primary.main',
-              fontWeight: 'bold',
-              fontSize: '1.2rem',
-            }}
-          >
-            HH
-          </Avatar>
-          <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-            Hostel Hub
-          </Typography>
+          <BrandLogo />
         </Box>
 
         <Box display="flex" alignItems="center" gap={2}>

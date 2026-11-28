@@ -127,7 +127,7 @@ const Dashboard = () => {
   ].filter((notice) => notice.count > 0);
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: 'background.default' }}>
       <Navbar />
 
       <Container maxWidth="lg" sx={{ py: 4, flex: 1 }}>

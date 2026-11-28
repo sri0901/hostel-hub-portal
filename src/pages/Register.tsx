@@ -16,6 +16,7 @@ import { authService } from '@/services/authService';
 import { useAuthStore } from '@/store/authStore';
 import { invitationService } from '@/services/invitationService';
 import { Invitation } from '@/types';
+import BrandLogo from '@/components/BrandLogo';
 
 const Register = () => {
   const navigate = useNavigate();
@@ -134,7 +135,7 @@ const Register = () => {
     <Box
       sx={{
         minHeight: '100vh',
-        background: 'linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%)',
+        backgroundColor: 'background.default',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -148,34 +149,8 @@ const Register = () => {
             borderRadius: 2,
           }}
         >
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'center',
-              mb: 4,
-            }}
-          >
-            <Box
-              sx={{
-                width: 56,
-                height: 56,
-                bgcolor: 'primary.main',
-                borderRadius: 1,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Typography
-                sx={{
-                  color: 'white',
-                  fontWeight: 'bold',
-                  fontSize: '1.5rem',
-                }}
-              >
-                HH
-              </Typography>
-            </Box>
+          <Box sx={{ display: 'flex', justifyContent: 'center', mb: 4 }}>
+            <BrandLogo />
           </Box>
 
           <Typography variant="h5" sx={{ textAlign: 'center', mb: 1, fontWeight: 'bold' }}>
