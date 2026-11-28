@@ -2,9 +2,7 @@
 
 Hostel Hub Portal is intended to help PG and hostel operators coordinate accommodation operations in one place, including room and bed availability, resident records, reservations, billing, and documents. Its business goal is to simplify property administration and give operators a clearer view of occupancy and day-to-day operations.
 
-This repository currently provides a frontend shell with sign-in, registration, and a protected dashboard. It does not include backend services.
-
-The dashboard's room, resident, booking, billing, document, analytics, and statistics content is static demo UI. Those modules are planned, not connected application features. See [FEATURES_PLANNED.md](FEATURES_PLANNED.md).
+This repository provides a public landing page, sign-in and registration, a protected dashboard, and development mock workflows for hostel operations. It does not include backend services. See [FEATURES_PLANNED.md](FEATURES_PLANNED.md) for what is available in mock mode and what remains before production.
 
 ## Requirements
 
@@ -24,7 +22,12 @@ Local development uses a built-in mock authentication API when `VITE_API_URL` is
 - Email: `admin@hostelhub.local`
 - Password: `Password123!`
 
-You can also register an account from the app. Mock accounts exist only for the current browser session and are reset when the page reloads. To use a real API during development, set `VITE_API_URL` in `.env.local` to its base URL and restart Vite. You can explicitly enable mock mode with `VITE_USE_MOCK_API=true`; do not enable it for production authentication.
+Resident demo account:
+
+- Email: `resident@hostelhub.local`
+- Password: `Resident123!`
+
+You can also register an account from the app. Mock accounts exist only in memory and reset when the page reloads; operational mock records persist in browser `localStorage`. To use a real API during development, set `VITE_API_URL` in `.env.local` to its base URL and restart Vite. You can explicitly enable mock mode with `VITE_USE_MOCK_API=true`; do not enable it for production authentication.
 
 Start the development server:
 
@@ -53,9 +56,12 @@ The package manifest is the source of truth for dependency versions and scripts:
 ## Current routes
 
 - `/` — public landing page
-- `/login` — sign-in form
+- `/login` — choose staff or resident sign-in
+- `/login/staff` — admin and manager sign-in
+- `/login/resident` — resident sign-in
 - `/register` — registration form
 - `/dashboard` — protected dashboard
+- `/modules/rooms`, `/modules/residents`, `/modules/bookings`, `/modules/billing`, `/modules/documents`, `/modules/analytics` — protected management modules
 - Other paths — not-found page
 
 ## Authentication API
@@ -67,6 +73,8 @@ The frontend calls these endpoints on the configured API server:
 - `POST /api/auth/logout`
 
 In mock mode, the frontend provides local responses for these authentication endpoints. Otherwise, the API must implement the request and response contract expected by the frontend; no backend implementation is included in this repository. For a separately hosted API, configure it to allow requests from the deployed frontend origin. The frontend stores the auth token in browser `localStorage` and sends it as a bearer token.
+
+Mock mode also provides list, create, update, and delete endpoints for rooms, residents, bookings, invoices, payments, and documents. The mock workspace is saved in browser `localStorage`; uploaded files are limited to 1 MB. Production integration must provide equivalent APIs and durable, access-controlled document storage.
 
 `VITE_API_URL` is embedded in the client-side build and is visible to users. Do not put secrets in frontend environment variables.
 
@@ -91,7 +99,7 @@ This frontend is a static single-page application. It needs a static web host or
 5. Deploy the project. Vercel will provide a public `*.vercel.app` URL with HTTPS. To use your own domain, add it under the project's Domains settings and follow the DNS instructions Vercel provides.
 6. Confirm the authentication API allows the deployed frontend origin through CORS. If you use a custom domain, allow that origin as well.
 
-Configure the static host to serve `index.html` for client-side routes, allowing direct visits and refreshes on `/login`, `/register`, and `/dashboard`. If you change `VITE_API_URL`, trigger a new deployment for the change to take effect.
+Configure the static host to serve `index.html` for client-side routes, allowing direct visits and refreshes on `/login`, `/register`, `/dashboard`, and `/modules/*`. If you change `VITE_API_URL`, trigger a new deployment for the change to take effect.
 
 For a local production-build check before pushing, run:
 
@@ -115,7 +123,7 @@ Before announcing the app to users, verify the deployed URL in a browser:
 
 The frontend stores its bearer token in `localStorage`, which is accessible to JavaScript running on the page. Apply strong XSS prevention and review whether this storage approach meets your security requirements. Moving tokens to `httpOnly` cookies requires coordinated frontend and API changes.
 
-Room, resident, booking, billing, document, and analytics features are not connected to production services in the current app; see [FEATURES_PLANNED.md](FEATURES_PLANNED.md). Deploying the frontend and authentication API does not make those modules available.
+Room, resident, booking, billing, document, and analytics features currently use mock data and are not connected to production services; see [FEATURES_PLANNED.md](FEATURES_PLANNED.md). Deploying the frontend and authentication API does not make those modules production-ready.
 
 ## License
 

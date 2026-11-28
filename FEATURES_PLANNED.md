@@ -1,22 +1,24 @@
-# Planned Features
+# Feature Status
 
-The frontend includes sign-in and registration screens with a development mock authentication API, plus a protected dashboard shell. The mock API supports the current authentication flows only; it is not a production authentication service.
+## Available in the development workspace
 
-Dashboard module tiles are presentation-only, and the displayed statistics are hardcoded sample values. The product areas below are not implemented as usable workflows or connected to application data.
+- **Public landing page:** About and workspace details, with sign-in and registration links.
+- **Authentication:** Sign-in, registration, protected routes, and mock accounts for local development.
+- **Role-specific sign-in:** Staff and residents have separate sign-in entry points; the authenticated account role, not the selected screen, determines access.
+- **Rooms and beds:** Create, edit, search, and delete rooms; capacity and occupancy are validated.
+- **Residents:** Maintain contact and stay records. Active resident assignments update room occupancy.
+- **Bookings:** Create and manage reservations; new bookings reject rooms without available beds.
+- **Billing and payments:** Create invoices and record payments. Completed payments update invoice balances and status.
+- **Documents:** Add document records, upload files up to 1 MB, and download uploaded files in the browser.
+- **Analytics:** Occupancy, residents, payments, and invoice totals are calculated from workspace records.
+- **Roles and notifications:** Admins and managers can access management modules. Residents see a restricted dashboard. Dashboard alerts are derived from pending bookings, overdue invoices, checkout-pending residents, and maintenance rooms.
 
-## Hostel operations
+Operational records are served by a development mock API and persisted in browser `localStorage`. Mock authentication accounts exist only in memory. Uploaded documents are stored in browser storage, not a document service. These mock workflows are for development and are not production-ready.
 
-- **Rooms and beds:** Create and update rooms, manage bed assignments, and view availability.
-- **Residents:** Maintain resident profiles and manage check-in and check-out.
-- **Bookings:** Create, update, and cancel reservations; check room availability.
-- **Billing and payments:** Generate invoices, record payments, and review balances.
-- **Documents:** Upload, store, and retrieve resident or property documents.
-- **Analytics:** Show live occupancy, revenue, and resident metrics from application data.
+## Remaining before production
 
-## Platform capabilities
-
-- Connect the dashboard to live API data instead of static sample values.
-- Add role-based access and permissions for hostel staff and residents.
-- Add notifications for relevant operational events.
-
-These features require product decisions and supporting API services before they can be considered available to users.
+- Integrate and verify a production API for authentication and all operational resources.
+- Replace open staff-role assignment with admin-provisioned staff accounts and manager-issued, single-use resident enrollment invitations.
+- Replace browser storage with durable, access-controlled storage for operational data and documents.
+- Implement resident self-service workflows and review role permissions against product requirements.
+- Configure production notifications and validate analytics against authoritative backend data.

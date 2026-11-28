@@ -86,6 +86,19 @@ export interface Payment {
   updatedAt: string;
 }
 
+export interface HostelDocument {
+  id: string;
+  name: string;
+  category: string;
+  residentId: string;
+  fileName: string;
+  mimeType: string;
+  dataUrl?: string;
+  uploadedAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ApiResponse<T> {
   success: boolean;
   message: string;
