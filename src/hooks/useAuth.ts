@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 
 export const useAuth = () => {
   const navigate = useNavigate();
-  const { user, token, isAuthenticated, setUser, setToken, setIsAuthenticated, setIsLoading, logout } = useAuthStore();
+  const { user, token, isAuthenticated, setSession, clearSession, setIsLoading } = useAuthStore();
 
   useEffect(() => {
     let active = true;
@@ -16,19 +16,17 @@ export const useAuth = () => {
         try {
           const currentUser = await authService.getCurrentUser();
           if (!active) return;
-          setToken(storedToken);
-          setUser(currentUser);
+          setSession(currentUser, storedToken);
           localStorage.setItem('user', JSON.stringify(currentUser));
-          setIsAuthenticated(true);
         } catch (error) {
           if (!active) return;
           console.error('Failed to restore auth:', error);
           localStorage.removeItem('authToken');
           localStorage.removeItem('user');
-          logout();
+          clearSession();
         }
       } else {
-        logout();
+        clearSession();
       }
 
       if (active) setIsLoading(false);
@@ -46,7 +44,7 @@ export const useAuth = () => {
     } finally {
       localStorage.removeItem('authToken');
       localStorage.removeItem('user');
-      logout();
+      clearSession();
       navigate('/login');
     }
   };

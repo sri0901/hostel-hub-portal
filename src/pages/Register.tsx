@@ -22,7 +22,7 @@ const Register = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { enqueueSnackbar } = useSnackbar();
-  const { setUser, setToken, setIsAuthenticated } = useAuthStore();
+  const setSession = useAuthStore((state) => state.setSession);
   const [loading, setLoading] = useState(false);
   const [checkingInvite, setCheckingInvite] = useState(false);
   const [error, setError] = useState('');
@@ -116,9 +116,7 @@ const Register = () => {
       localStorage.setItem('authToken', response.token);
       localStorage.setItem('user', JSON.stringify(response.user));
 
-      setToken(response.token);
-      setUser(response.user);
-      setIsAuthenticated(true);
+      setSession(response.user, response.token);
 
       enqueueSnackbar('Registration successful!', { variant: 'success' });
       navigate('/dashboard');

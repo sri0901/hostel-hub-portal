@@ -17,7 +17,7 @@ import { useAuthStore } from '@/store/authStore';
 
 function App() {
   const { isAuthenticated } = useAuth();
-  const { isLoading } = useAuthStore();
+  const isLoading = useAuthStore((state) => state.isLoading);
 
   if (isLoading) {
     return (

@@ -6,11 +6,9 @@ interface AuthStore {
   token: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  setUser: (user: User | null) => void;
-  setToken: (token: string | null) => void;
-  setIsAuthenticated: (isAuthenticated: boolean) => void;
+  setSession: (user: User, token: string) => void;
+  clearSession: () => void;
   setIsLoading: (isLoading: boolean) => void;
-  logout: () => void;
   hasRole: (role: UserRole) => boolean;
 }
 
@@ -20,16 +18,10 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   isAuthenticated: false,
   isLoading: true,
 
-  setUser: (user) => set({ user }),
-  setToken: (token) => set({ token }),
-  setIsAuthenticated: (isAuthenticated) => set({ isAuthenticated }),
+  // Related auth fields change together so they can never disagree.
+  setSession: (user, token) => set({ user, token, isAuthenticated: true }),
+  clearSession: () => set({ user: null, token: null, isAuthenticated: false }),
   setIsLoading: (isLoading) => set({ isLoading }),
-
-  logout: () => set({
-    user: null,
-    token: null,
-    isAuthenticated: false,
-  }),
 
   hasRole: (role: UserRole) => {
     const { user } = get();

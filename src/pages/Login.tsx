@@ -16,7 +16,7 @@ import '@/styles/login.css';
 const Login = () => {
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
-  const { setUser, setToken, setIsAuthenticated } = useAuthStore();
+  const setSession = useAuthStore((state) => state.setSession);
   const showMockCredentials = import.meta.env.VITE_USE_MOCK_API === 'true' ||
     (import.meta.env.DEV && !import.meta.env.VITE_API_URL);
   const [loading, setLoading] = useState(false);
@@ -45,9 +45,7 @@ const Login = () => {
       localStorage.setItem('authToken', response.token);
       localStorage.setItem('user', JSON.stringify(response.user));
 
-      setToken(response.token);
-      setUser(response.user);
-      setIsAuthenticated(true);
+      setSession(response.user, response.token);
 
       enqueueSnackbar('Login successful!', { variant: 'success' });
       navigate('/dashboard');
