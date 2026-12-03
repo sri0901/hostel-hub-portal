@@ -34,7 +34,7 @@ export const useAuth = () => {
 
     void initAuth();
     return () => { active = false; };
-  }, []);
+  }, [setSession, clearSession, setIsLoading]);
 
   const handleLogout = async () => {
     try {

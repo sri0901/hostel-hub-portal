@@ -4,15 +4,12 @@ import {
   AxiosHeaders,
   AxiosResponse,
 } from 'axios';
-import { Invitation, User } from '@/types';
 import { demoAccounts } from './demoAccounts';
 import type { MockAccount } from './demoAccounts';
 
 interface AuthPayload {
   email?: string;
   password?: string;
-  fullName?: string;
-  phone?: string;
   [key: string]: unknown;
 }
 
@@ -82,33 +79,6 @@ const createInitialDatabase = (): MockDatabase => {
 
 let database: MockDatabase | undefined;
 let nextRecordId = 1;
-let invitationRecords: Invitation[] | undefined;
-
-const getInvitations = (): Invitation[] => {
-  if (invitationRecords) {
-    return invitationRecords;
-  }
-
-  try {
-    const stored = localStorage.getItem('hostelHubMockInvitations');
-    const parsed: unknown = stored ? JSON.parse(stored) : undefined;
-    invitationRecords = Array.isArray(parsed) ? parsed as Invitation[] : [];
-  } catch {
-    localStorage.removeItem('hostelHubMockInvitations');
-    invitationRecords = [];
-  }
-
-  return invitationRecords;
-};
-
-const persistInvitations = (): void => {
-  try {
-    localStorage.setItem('hostelHubMockInvitations', JSON.stringify(getInvitations()));
-  } catch {
-    // Keep mock invitations usable if browser storage is unavailable or full.
-  }
-};
-
 const getDatabase = (): MockDatabase => {
   if (database) {
     return database;
@@ -155,20 +125,6 @@ const accounts = new Map<string, MockAccount>(
 const tokens = new Map<string, string>();
 let nextId = 1;
 
-const hashPassword = async (password: string): Promise<string> => {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password));
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
-};
-
-const persistRegisteredAccounts = (): void => {
-  try {
-    const registeredAccounts = [...accounts.entries()].filter(([, account]) => account.passwordHash);
-    localStorage.setItem('hostelHubMockAccounts', JSON.stringify(registeredAccounts));
-  } catch {
-    // Keep mock account creation usable if browser storage is unavailable or full.
-  }
-};
-
 const persistTokens = (): void => {
   try {
     localStorage.setItem('hostelHubMockTokens', JSON.stringify([...tokens.entries()]));
@@ -178,22 +134,6 @@ const persistTokens = (): void => {
 };
 
 try {
-  const storedAccounts = localStorage.getItem('hostelHubMockAccounts');
-  const parsedAccounts: unknown = storedAccounts ? JSON.parse(storedAccounts) : [];
-  if (Array.isArray(parsedAccounts)) {
-    for (const entry of parsedAccounts) {
-      const storedAccount = Array.isArray(entry) ? entry[1] as Partial<MockAccount> : undefined;
-      if (
-        Array.isArray(entry) &&
-        typeof entry[0] === 'string' &&
-        storedAccount?.user &&
-        typeof storedAccount.passwordHash === 'string'
-      ) {
-        accounts.set(entry[0], storedAccount as MockAccount);
-      }
-    }
-  }
-
   const storedTokens = localStorage.getItem('hostelHubMockTokens');
   const parsedTokens: unknown = storedTokens ? JSON.parse(storedTokens) : [];
   if (Array.isArray(parsedTokens)) {
@@ -204,7 +144,6 @@ try {
     }
   }
 } catch {
-  localStorage.removeItem('hostelHubMockAccounts');
   localStorage.removeItem('hostelHubMockTokens');
 }
 
@@ -213,13 +152,6 @@ const getAccountForRequest = (config: Parameters<AxiosAdapter>[0]): MockAccount 
   const email = token ? tokens.get(token) : undefined;
   return email ? accounts.get(email) : undefined;
 };
-
-const isInvitationUsable = (invitation: Invitation): boolean =>
-  !invitation.usedAt &&
-  !invitation.revokedAt &&
-  new Date(invitation.expiresAt).getTime() > Date.now();
-
-const createInvitationToken = (): string => crypto.randomUUID().replace(/-/g, '');
 
 const readPayload = (data: unknown): AuthPayload => {
   if (typeof data !== 'string') {
@@ -264,12 +196,7 @@ export const mockApiAdapter: AxiosAdapter = async (config) => {
   if (method === 'post' && url.pathname === '/api/auth/login') {
     const email = payload.email?.trim().toLowerCase() ?? '';
     const account = accounts.get(email);
-    const passwordMatches = account && (
-      account.password === payload.password ||
-      (account.passwordHash &&
-        typeof payload.password === 'string' &&
-        await hashPassword(payload.password) === account.passwordHash)
-    );
+    const passwordMatches = account?.password === payload.password;
 
     if (!account || !passwordMatches) {
       status = 400;
@@ -280,70 +207,6 @@ export const mockApiAdapter: AxiosAdapter = async (config) => {
       tokens.set(token, email);
       persistTokens();
       data = { token, user: account.user };
-    }
-  } else if (method === 'post' && url.pathname === '/api/auth/register') {
-    const email = payload.email?.trim().toLowerCase() ?? '';
-    const invitationToken = typeof payload.invitationToken === 'string'
-      ? payload.invitationToken
-      : '';
-    const invitation = getInvitations().find((item) => item.token === invitationToken);
-
-    if (!email || !payload.password || !invitationToken) {
-      status = 400;
-      errorMessage = 'An invitation, email, and password are required';
-      data = { message: errorMessage };
-    } else if (accounts.has(email)) {
-      status = 409;
-      errorMessage = 'An account with this email already exists';
-      data = { message: errorMessage };
-    } else if (!invitation || !isInvitationUsable(invitation) || invitation.email !== email) {
-      status = 400;
-      errorMessage = 'This invitation is invalid, expired, used, or belongs to another email';
-      data = { message: errorMessage };
-    } else {
-      const resident = invitation.role === 'resident' && invitation.residentId
-        ? recordsFor('residents').find((record) => record.id === invitation.residentId)
-        : undefined;
-      const fullName = invitation.role === 'resident'
-        ? String(resident?.fullName ?? '')
-        : typeof payload.fullName === 'string' ? payload.fullName.trim() : '';
-      const phone = invitation.role === 'resident'
-        ? String(resident?.phone ?? '')
-        : typeof payload.phone === 'string' ? payload.phone.trim() : '';
-
-      if (invitation.role === 'resident' && (!resident || resident.email !== email)) {
-        status = 400;
-        errorMessage = 'The resident record linked to this invitation is no longer available';
-        data = { message: errorMessage };
-      } else if (!fullName || !phone) {
-        status = 400;
-        errorMessage = 'Full name and phone number are required';
-        data = { message: errorMessage };
-      } else {
-        const now = new Date().toISOString();
-        const user: User = {
-          id: `mock-user-${nextId++}`,
-          email,
-          fullName,
-          phone,
-          role: invitation.role,
-          createdAt: now,
-          updatedAt: now,
-        };
-        accounts.set(email, { user, passwordHash: await hashPassword(payload.password) });
-        persistRegisteredAccounts();
-        if (resident) {
-          resident.userId = user.id;
-          resident.updatedAt = now;
-          persistDatabase(getDatabase());
-        }
-        invitation.usedAt = now;
-        persistInvitations();
-        const token = createToken(email);
-        tokens.set(token, email);
-        persistTokens();
-        data = { token, user };
-      }
     }
   } else if (method === 'post' && url.pathname === '/api/auth/logout') {
     const token = readToken(config.headers.get('Authorization'));
@@ -378,119 +241,6 @@ export const mockApiAdapter: AxiosAdapter = async (config) => {
       tokens.set(refreshedToken, email);
       persistTokens();
       data = { token: refreshedToken };
-    }
-  } else if (pathSegments[0] === 'api' && pathSegments[1] === 'invitations') {
-    const invitationId = pathSegments[2];
-    const actor = getAccountForRequest(config);
-    const allInvitations = getInvitations();
-
-    if (method === 'get' && invitationId) {
-      const invitation = allInvitations.find((item) => item.token === invitationId);
-      if (!invitation || !isInvitationUsable(invitation)) {
-        status = 404;
-        errorMessage = 'Invitation is invalid or expired';
-        data = { message: errorMessage };
-      } else {
-        data = {
-          id: invitation.id,
-          token: invitation.token,
-          email: invitation.email,
-          role: invitation.role,
-          residentId: invitation.residentId,
-          fullName: invitation.fullName,
-          phone: invitation.phone,
-          createdAt: invitation.createdAt,
-          expiresAt: invitation.expiresAt,
-        };
-      }
-    } else if (!actor) {
-      status = 401;
-      errorMessage = 'Sign in is required';
-      data = { message: errorMessage };
-    } else if (method === 'get') {
-      if (actor.user.role === 'admin') {
-        data = allInvitations;
-      } else if (actor.user.role === 'manager') {
-        data = allInvitations.filter((item) => item.createdBy === actor.user.email && item.role === 'resident');
-      } else {
-        status = 403;
-        errorMessage = 'Only hostel staff can view invitations';
-        data = { message: errorMessage };
-      }
-    } else if (method === 'post' && !invitationId) {
-      const email = payload.email?.trim().toLowerCase() ?? '';
-      const role = payload.role;
-      const residentId = typeof payload.residentId === 'string' ? payload.residentId : undefined;
-      const managerInvite = actor.user.role === 'admin' && role === 'manager' && !residentId;
-      const residentInvite =
-        ['admin', 'manager'].includes(actor.user.role) &&
-        role === 'resident' &&
-        Boolean(residentId);
-      const resident = residentInvite
-        ? recordsFor('residents').find((item) => item.id === residentId && item.email === email)
-        : undefined;
-
-      if (!managerInvite && !residentInvite) {
-        status = 403;
-        errorMessage = 'Admins may invite staff or residents; managers may invite linked residents';
-      } else if (!email || accounts.has(email)) {
-        status = 409;
-        errorMessage = 'A valid email without an account is required';
-      } else if (residentInvite && !resident) {
-        status = 400;
-        errorMessage = 'Choose a resident record whose email matches this invitation';
-      }
-
-      if (status >= 400) {
-        data = { message: errorMessage };
-      } else {
-        const now = new Date();
-        for (const existing of allInvitations) {
-          if (existing.email === email && isInvitationUsable(existing)) {
-            existing.revokedAt = now.toISOString();
-          }
-        }
-        const invitation: Invitation = {
-          id: `invitation-${nextId++}`,
-          token: createInvitationToken(),
-          email,
-          role: role as 'manager' | 'resident',
-          residentId,
-          fullName: resident ? String(resident.fullName) : undefined,
-          phone: resident ? String(resident.phone) : undefined,
-          createdBy: actor.user.email,
-          createdAt: now.toISOString(),
-          expiresAt: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-        };
-        allInvitations.push(invitation);
-        persistInvitations();
-        data = invitation;
-      }
-    } else if (method === 'delete' && invitationId) {
-      const invitation = allInvitations.find((item) => item.id === invitationId);
-      const canRevoke = actor.user.role === 'admin'
-        ? Boolean(invitation)
-        : actor.user.role === 'manager' &&
-          invitation?.role === 'resident' &&
-          invitation.createdBy === actor.user.email;
-
-      if (!invitation || !canRevoke) {
-        status = invitation ? 403 : 404;
-        errorMessage = invitation ? 'You cannot revoke this invitation' : 'Invitation not found';
-        data = { message: errorMessage };
-      } else if (!isInvitationUsable(invitation)) {
-        status = 409;
-        errorMessage = 'Only active invitations can be revoked';
-        data = { message: errorMessage };
-      } else {
-        invitation.revokedAt = new Date().toISOString();
-        persistInvitations();
-        data = invitation;
-      }
-    } else {
-      status = 405;
-      errorMessage = 'Method is not supported for this invitation endpoint';
-      data = { message: errorMessage };
     }
   } else if (pathSegments[0] === 'api' && pathSegments[1] === 'resident') {
     const actor = getAccountForRequest(config);

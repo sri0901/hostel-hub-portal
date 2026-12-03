@@ -5,11 +5,9 @@ import { SnackbarProvider } from 'notistack';
 import theme from '@/theme/theme';
 import { useAuth } from '@/hooks';
 import Login from '@/pages/Login';
-import Register from '@/pages/Register';
 import Dashboard from '@/pages/Dashboard';
 import Landing from '@/pages/Landing';
 import Management from '@/pages/Management';
-import AdminStaff from '@/pages/AdminStaff';
 import NotFound from '@/pages/NotFound';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { Box, CircularProgress } from '@mui/material';
@@ -47,10 +45,6 @@ function App() {
               path="/login"
               element={isAuthenticated ? <Navigate to="/dashboard" /> : <Login />}
             />
-            <Route
-              path="/register"
-              element={isAuthenticated ? <Navigate to="/dashboard" /> : <Register />}
-            />
             <Route path="/" element={<Landing />} />
             <Route
               path="/dashboard"
@@ -61,14 +55,6 @@ function App() {
               element={
                 <ProtectedRoute allowedRoles={['admin', 'manager']}>
                   <Management />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/staff"
-              element={
-                <ProtectedRoute allowedRoles={['admin']}>
-                  <AdminStaff />
                 </ProtectedRoute>
               }
             />

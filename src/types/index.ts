@@ -10,21 +10,6 @@ export interface User {
   updatedAt: string;
 }
 
-export interface Invitation {
-  id: string;
-  token: string;
-  email: string;
-  role: 'manager' | 'resident';
-  residentId?: string;
-  fullName?: string;
-  phone?: string;
-  createdBy: string;
-  createdAt: string;
-  expiresAt: string;
-  usedAt?: string;
-  revokedAt?: string;
-}
-
 export interface AuthState {
   user: User | null;
   token: string | null;

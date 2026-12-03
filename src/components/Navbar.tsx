@@ -13,7 +13,12 @@ import { Logout as LogoutIcon } from '@mui/icons-material';
 import { useState } from 'react';
 import BrandLogo from '@/components/BrandLogo';
 
-const Navbar = () => {
+interface NavbarProps {
+  showBrand?: boolean;
+  pageLabel?: string;
+}
+
+const Navbar = ({ showBrand = true, pageLabel }: NavbarProps) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -36,7 +41,9 @@ const Navbar = () => {
     <AppBar position="static" color="inherit" sx={{ backgroundColor: 'background.paper', color: 'text.primary' }}>
       <Toolbar>
         <Box display="flex" alignItems="center" gap={2} flex={1}>
-          <BrandLogo />
+          {showBrand ? <BrandLogo /> : (
+            <Typography variant="caption" color="text.secondary">{pageLabel}</Typography>
+          )}
         </Box>
 
         <Box display="flex" alignItems="center" gap={2}>

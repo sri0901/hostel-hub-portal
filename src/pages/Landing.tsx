@@ -39,9 +39,6 @@ const Landing = () => (
 
         <div className="landing-nav__actions">
           <Link className="landing-nav__signin" to="/login">Sign in</Link>
-          <Link className="landing-nav__register" to="/register">
-            Register <ArrowOutwardIcon />
-          </Link>
         </div>
       </header>
 
@@ -53,10 +50,10 @@ const Landing = () => (
           to focus on the people who make it feel like home.
         </p>
         <div className="landing-hero__actions">
-          <Link className="landing-button landing-button--light" to="/register">
-            Create an account <ArrowForwardIcon />
+          <Link className="landing-button landing-button--light" to="/login">
+            Sign in to your workspace <ArrowForwardIcon />
           </Link>
-          <Link className="landing-text-link" to="/login">I already have an account</Link>
+          <a className="landing-text-link" href="#details">Explore the workspace</a>
         </div>
         <p className="landing-hero__note"><span>01</span> A thoughtful start to better-managed stays.</p>
       </div>
@@ -85,8 +82,8 @@ const Landing = () => (
             operational tools are still in development, with room management and resident
             workflows next on the list.
           </p>
-          <Link className="landing-inline-link" to="/register">
-            Get started <ArrowForwardIcon />
+          <Link className="landing-inline-link" to="/login">
+            Sign in <ArrowForwardIcon />
           </Link>
         </div>
       </div>
@@ -95,7 +92,7 @@ const Landing = () => (
     <section className="landing-details" id="details">
       <div className="landing-details__intro">
         <div className="landing-section-label landing-section-label--light">
-          <p>WHAT'S TAKING SHAPE</p>
+          <p>WHAT&apos;S TAKING SHAPE</p>
           <span>02 / THE WORKSPACE</span>
         </div>
         <h2>One place for<br />the details that matter.</h2>

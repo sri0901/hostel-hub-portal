@@ -35,6 +35,8 @@ export const useApi = <T,>(
     return () => {
       isMounted = false;
     };
+    // Callers provide dependencies for apiCall; the rule cannot inspect this dynamic list.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, dependencies);
 
   return { data, loading, error };

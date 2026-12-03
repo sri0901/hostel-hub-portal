@@ -118,9 +118,6 @@ const Login = () => {
               ))}
             </div>
           )}
-          <p className="role-login__register">
-            Have an invitation? <RouterLink to="/register">Create your account</RouterLink>
-          </p>
         </div>
       </section>
     </main>

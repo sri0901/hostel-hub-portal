@@ -3,7 +3,6 @@ import { User } from '@/types';
 export interface MockAccount {
   user: User;
   password?: string;
-  passwordHash?: string;
 }
 
 interface DemoAccount extends MockAccount {

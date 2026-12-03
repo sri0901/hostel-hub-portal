@@ -4,9 +4,6 @@ import {
   Alert,
   Box,
   Button,
-  Card,
-  CardActionArea,
-  CardContent,
   CircularProgress,
   Container,
   Dialog,
@@ -24,20 +21,15 @@ import {
   Typography,
 } from '@mui/material';
 import Navbar from '@/components/Navbar';
+import DashboardMetricCard from '@/components/dashboard/DashboardMetricCard';
+import DashboardSidebar from '@/components/dashboard/DashboardSidebar';
+import MonthlyCollectionProgress from '@/components/dashboard/MonthlyCollectionProgress';
+import RoomOccupancyCard from '@/components/dashboard/RoomOccupancyCard';
 import { useAuth } from '@/hooks';
 import { hostelService } from '@/services/hostelService';
 import { residentService, ResidentPaymentMethod } from '@/services/residentService';
 import { Booking, HostelDocument, Invoice, Payment, Resident, Room, User } from '@/types';
 import { useSnackbar } from 'notistack';
-import {
-  Home as HomeIcon,
-  People as PeopleIcon,
-  Event as EventIcon,
-  AttachMoney as AttachMoneyIcon,
-  Description as DescriptionIcon,
-  TrendingUp as TrendingUpIcon,
-  AdminPanelSettings as StaffAccessIcon,
-} from '@mui/icons-material';
 
 interface DashboardData {
   rooms: Room[];
@@ -46,15 +38,6 @@ interface DashboardData {
   invoices: Invoice[];
   payments: Payment[];
 }
-
-const menuItems = [
-  { icon: HomeIcon, title: 'Rooms', description: 'Manage room availability and bed assignments', key: 'rooms', color: '#1976d2' },
-  { icon: PeopleIcon, title: 'Residents', description: 'Update resident profiles and stay status', key: 'residents', color: '#388e3c' },
-  { icon: EventIcon, title: 'Bookings', description: 'Review reservations and check-in dates', key: 'bookings', color: '#7b1fa2' },
-  { icon: AttachMoneyIcon, title: 'Billing', description: 'Create invoices and record payments', key: 'billing', color: '#f57c00' },
-  { icon: DescriptionIcon, title: 'Documents', description: 'Store and retrieve resident documents', key: 'documents', color: '#c62828' },
-  { icon: TrendingUpIcon, title: 'Analytics', description: 'Review occupancy and payment summaries', key: 'analytics', color: '#00695c' },
-];
 
 const emptyData: DashboardData = { rooms: [], residents: [], bookings: [], invoices: [], payments: [] };
 
@@ -66,6 +49,8 @@ const Dashboard = () => {
   const [data, setData] = useState<DashboardData>(emptyData);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [floorFilter, setFloorFilter] = useState('all');
+  const [roomStatusFilter, setRoomStatusFilter] = useState('all');
 
   useEffect(() => {
     let active = true;
@@ -97,160 +82,189 @@ const Dashboard = () => {
   const isResident = user?.role === 'resident';
   const totalCapacity = data.rooms.reduce((total, room) => total + room.capacity, 0);
   const occupiedBeds = data.rooms.reduce((total, room) => total + room.occupancy, 0);
-  const outstanding = data.invoices.reduce((total, invoice) => {
+  const invoiceBalance = (invoice: Invoice) => {
     const paid = data.payments
       .filter((payment) => payment.invoiceId === invoice.id && payment.status === 'completed')
       .reduce((sum, payment) => sum + payment.amount, 0);
-    return total + Math.max(invoice.amount - paid, 0);
-  }, 0);
-  const stats = [
-    { label: 'Rooms', value: String(data.rooms.length), detail: `${data.rooms.filter((room) => room.status === 'available').length} available` },
-    { label: 'Bed occupancy', value: `${occupiedBeds} / ${totalCapacity}`, detail: `${totalCapacity ? Math.round((occupiedBeds / totalCapacity) * 100) : 0}% capacity` },
-    { label: 'Active residents', value: String(data.residents.filter((resident) => resident.status === 'active').length), detail: `${data.residents.length} total records` },
-    { label: 'Outstanding', value: formatCurrency(outstanding), detail: `${data.invoices.filter((invoice) => invoice.status !== 'paid').length} open invoices` },
+    return Math.max(invoice.amount - paid, 0);
+  };
+  const currentDate = new Date();
+  const currentMonthKey = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
+  const currentMonthLabel = currentDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  const monthlyInvoices = data.invoices.filter((invoice) => invoice.dueDate.startsWith(currentMonthKey));
+  const expectedCollection = monthlyInvoices.reduce((total, invoice) => total + invoice.amount, 0);
+  const collectedThisMonth = data.payments
+    .filter((payment) => payment.status === 'completed' && payment.paidDate.startsWith(currentMonthKey))
+    .reduce((total, payment) => total + payment.amount, 0);
+  const pendingDues = data.invoices.reduce((total, invoice) => total + invoiceBalance(invoice), 0);
+  const pendingInvoiceCount = data.invoices.filter((invoice) => invoiceBalance(invoice) > 0).length;
+  const presentResidents = data.residents.filter((resident) =>
+    resident.status === 'active' || resident.status === 'checkout-pending'
+  );
+  const occupancyPercent = totalCapacity ? Math.round((occupiedBeds / totalCapacity) * 100) : 0;
+  const collectionPercent = expectedCollection
+    ? Math.min(Math.round((collectedThisMonth / expectedCollection) * 100), 100)
+    : 0;
+  const floorOptions = [...new Set(data.rooms.map((room) => room.floor))].sort((a, b) => a - b);
+  const filteredRooms = data.rooms.filter((room) =>
+    (floorFilter === 'all' || String(room.floor) === floorFilter) &&
+    (roomStatusFilter === 'all' || room.status === roomStatusFilter)
+  );
+  const metrics = [
+    {
+      label: 'Total occupancy',
+      value: `${occupancyPercent}%`,
+      detail: `${occupiedBeds} occupied / ${totalCapacity} beds`,
+    },
+    {
+      label: 'Rent collected',
+      value: formatCurrency(collectedThisMonth),
+      detail: currentMonthLabel,
+    },
+    {
+      label: 'Pending dues',
+      value: formatCurrency(pendingDues),
+      detail: `${pendingInvoiceCount} invoices need follow-up`,
+      tone: pendingDues > 0 ? 'alert' as const : 'default' as const,
+    },
+    {
+      label: 'Residents present',
+      value: String(presentResidents.length),
+      detail: `${Math.max(totalCapacity - occupiedBeds, 0)} beds available`,
+    },
   ];
 
-  const notifications = [
-    {
-      key: 'overdue',
-      count: data.invoices.filter((invoice) => invoice.status === 'overdue').length,
-      message: 'overdue invoice(s) need follow-up',
-      severity: 'error' as const,
-    },
-    {
-      key: 'bookings',
-      count: data.bookings.filter((booking) => booking.status === 'pending').length,
-      message: 'booking(s) are waiting for confirmation',
-      severity: 'warning' as const,
-    },
-    {
-      key: 'checkouts',
-      count: data.residents.filter((resident) => resident.status === 'checkout-pending').length,
-      message: 'resident checkout(s) need attention',
-      severity: 'info' as const,
-    },
-    {
-      key: 'maintenance',
-      count: data.rooms.filter((room) => room.status === 'maintenance').length,
-      message: 'room(s) are marked for maintenance',
-      severity: 'warning' as const,
-    },
-  ].filter((notice) => notice.count > 0);
+  if (isResident) {
+    return (
+      <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
+        <Navbar />
+        <Container maxWidth="lg" sx={{ py: 4 }}>
+          <ResidentWorkspace user={user} />
+        </Container>
+      </Box>
+    );
+  }
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', bgcolor: 'background.default' }}>
-      <Navbar />
+    <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, minHeight: '100vh', bgcolor: '#f4f6f5' }}>
+      <DashboardSidebar roomCount={data.rooms.length} />
+      <Box sx={{ minWidth: 0, flex: 1 }}>
+        <Navbar showBrand={false} pageLabel="Workspace / Executive overview" />
+        <Container maxWidth="xl" sx={{ py: { xs: 2.5, md: 3.5 }, px: { xs: 2, md: 3.5 } }}>
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            justifyContent="space-between"
+            alignItems={{ xs: 'stretch', sm: 'center' }}
+            spacing={1.5}
+            sx={{ mb: 2.5 }}
+          >
+            <Box>
+              <Typography variant="h5" fontWeight={700}>Executive overview</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {currentMonthLabel} · Financial and occupancy summary
+              </Typography>
+            </Box>
+            <Button component={RouterLink} to="/modules/billing" variant="contained" size="small">
+              Open payment ledger
+            </Button>
+          </Stack>
 
-      <Container maxWidth="lg" sx={{ py: 4, flex: 1 }}>
-        {/* Welcome Section */}
-        <Box sx={{ mb: 4 }}>
-          <Typography variant="h3" sx={{ fontWeight: 'bold', mb: 1 }}>
-            Welcome back, {user?.fullName}!
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            {isResident ? 'Your resident workspace' : 'Your hostel operations at a glance'}
-          </Typography>
-        </Box>
+          {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
 
-        {error && <Alert severity="error" sx={{ mb: 3 }}>{error}</Alert>}
+          <Grid container spacing={1.5} sx={{ mb: 2 }}>
+            {metrics.map((metric) => (
+              <Grid item xs={12} sm={6} xl={3} key={metric.label}>
+                <DashboardMetricCard
+                  label={metric.label}
+                  value={loading ? '—' : metric.value}
+                  detail={loading ? 'Loading property data' : metric.detail}
+                  tone={metric.tone}
+                />
+              </Grid>
+            ))}
+          </Grid>
 
-        {isResident ? (
-          <ResidentWorkspace user={user} />
-        ) : (
-          <>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
-              <Typography variant="h5" fontWeight={700}>Workspace</Typography>
-              <Typography variant="caption" color="text.secondary">Sample data for development</Typography>
+          <Box sx={{ mb: 3 }}>
+            <MonthlyCollectionProgress
+              collectedLabel={loading ? '—' : formatCurrency(collectedThisMonth)}
+              expectedLabel={loading ? '—' : formatCurrency(expectedCollection)}
+              percentage={loading ? 0 : collectionPercent}
+            />
+          </Box>
+
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            justifyContent="space-between"
+            alignItems={{ xs: 'stretch', sm: 'center' }}
+            spacing={1.5}
+            sx={{ mb: 1.5 }}
+          >
+            <Box>
+              <Typography variant="h6" fontWeight={700}>Rooms & beds</Typography>
+              <Typography variant="caption" color="text.secondary">
+                {data.rooms.length} rooms · {Math.max(totalCapacity - occupiedBeds, 0)} available beds · {data.rooms.filter((room) => room.status === 'maintenance').length} under maintenance
+              </Typography>
+            </Box>
+            <Stack direction="row" spacing={1}>
+              <FormControl size="small" sx={{ minWidth: 120, bgcolor: '#fff' }}>
+                <InputLabel id="dashboard-floor-filter-label">Floor</InputLabel>
+                <Select
+                  labelId="dashboard-floor-filter-label"
+                  label="Floor"
+                  value={floorFilter}
+                  onChange={(event) => setFloorFilter(event.target.value)}
+                >
+                  <MenuItem value="all">All floors</MenuItem>
+                  {floorOptions.map((floor) => <MenuItem key={floor} value={String(floor)}>Floor {floor}</MenuItem>)}
+                </Select>
+              </FormControl>
+              <FormControl size="small" sx={{ minWidth: 145, bgcolor: '#fff' }}>
+                <InputLabel id="dashboard-room-status-label">Room status</InputLabel>
+                <Select
+                  labelId="dashboard-room-status-label"
+                  label="Room status"
+                  value={roomStatusFilter}
+                  onChange={(event) => setRoomStatusFilter(event.target.value)}
+                >
+                  <MenuItem value="all">All statuses</MenuItem>
+                  <MenuItem value="available">Available</MenuItem>
+                  <MenuItem value="occupied">Occupied</MenuItem>
+                  <MenuItem value="maintenance">Maintenance</MenuItem>
+                </Select>
+              </FormControl>
             </Stack>
-            <Grid container spacing={2} sx={{ mb: 5 }}>
-              {menuItems.map((item) => {
-                const Icon = item.icon;
+          </Stack>
+
+          {loading ? (
+            <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 180 }}><CircularProgress size={28} /></Box>
+          ) : filteredRooms.length ? (
+            <Grid container spacing={1.5}>
+              {filteredRooms.map((room) => {
+                const roomResidents = presentResidents.filter((resident) => resident.roomId === room.id);
+                const roomResidentIds = new Set(roomResidents.map((resident) => resident.id));
+                const roomDues = data.invoices
+                  .filter((invoice) => roomResidentIds.has(invoice.residentId))
+                  .reduce((total, invoice) => total + invoiceBalance(invoice), 0);
+
                 return (
-                  <Grid item xs={12} sm={6} md={4} key={item.key}>
-                    <Card variant="outlined" sx={{ height: '100%', borderRadius: 1, transition: 'border-color 160ms ease, transform 160ms ease', '&:hover': { borderColor: item.color, transform: 'translateY(-2px)' } }}>
-                      <CardActionArea component={RouterLink} to={`/modules/${item.key}`} sx={{ height: '100%' }}>
-                        <CardContent sx={{ p: 2.5 }}>
-                          <Box sx={{ width: 40, height: 40, display: 'grid', placeItems: 'center', mb: 2, color: item.color, bgcolor: `${item.color}14`, borderRadius: 1 }}>
-                            <Icon />
-                          </Box>
-                          <Typography variant="h6" fontWeight={700} sx={{ mb: 0.5 }}>{item.title}</Typography>
-                          <Typography variant="body2" color="text.secondary">{item.description}</Typography>
-                        </CardContent>
-                      </CardActionArea>
-                    </Card>
+                  <Grid item xs={12} sm={6} xl={4} key={room.id}>
+                    <RoomOccupancyCard
+                      room={room}
+                      residents={roomResidents}
+                      outstandingLabel={roomDues > 0 ? `${formatCurrency(roomDues)} due` : 'All rent paid'}
+                    />
                   </Grid>
                 );
               })}
-              {user?.role === 'admin' && (
-                <Grid item xs={12} sm={6} md={4}>
-                  <Card variant="outlined" sx={{ height: '100%', borderRadius: 1, transition: 'border-color 160ms ease, transform 160ms ease', '&:hover': { borderColor: '#37474f', transform: 'translateY(-2px)' } }}>
-                    <CardActionArea component={RouterLink} to="/admin/staff" sx={{ height: '100%' }}>
-                      <CardContent sx={{ p: 2.5 }}>
-                        <Box sx={{ width: 40, height: 40, display: 'grid', placeItems: 'center', mb: 2, color: '#37474f', bgcolor: '#37474f14', borderRadius: 1 }}>
-                          <StaffAccessIcon />
-                        </Box>
-                        <Typography variant="h6" fontWeight={700} sx={{ mb: 0.5 }}>Manager access</Typography>
-                        <Typography variant="body2" color="text.secondary">Invite and revoke manager accounts</Typography>
-                      </CardContent>
-                    </CardActionArea>
-                  </Card>
-                </Grid>
-              )}
             </Grid>
-
-            <Grid container spacing={3}>
-              <Grid item xs={12} md={7}>
-                <Typography variant="h5" fontWeight={700} sx={{ mb: 2 }}>Quick overview</Typography>
-                <Grid container spacing={1.5}>
-                  {stats.map((stat) => (
-                    <Grid item xs={12} sm={6} key={stat.label}>
-                      <Paper variant="outlined" sx={{ p: 2.5, height: '100%', borderRadius: 1 }}>
-                        <Typography variant="body2" color="text.secondary">{stat.label}</Typography>
-                        <Typography variant="h5" fontWeight={700} sx={{ my: 1 }}>{loading ? '—' : stat.value}</Typography>
-                        <Typography variant="caption" color="text.secondary">{loading ? 'Loading sample data' : stat.detail}</Typography>
-                      </Paper>
-                    </Grid>
-                  ))}
-                </Grid>
-              </Grid>
-              <Grid item xs={12} md={5}>
-                <Typography variant="h5" fontWeight={700} sx={{ mb: 2 }}>Operational notifications</Typography>
-                <Paper variant="outlined" sx={{ p: 2, borderRadius: 1 }}>
-                  {loading ? (
-                    <Stack direction="row" spacing={1.5} alignItems="center" sx={{ p: 1 }}>
-                      <CircularProgress size={18} /><Typography variant="body2" color="text.secondary">Checking the workspace...</Typography>
-                    </Stack>
-                  ) : notifications.length ? (
-                    <Stack spacing={1}>
-                      {notifications.map((notice) => (
-                        <Alert
-                          key={notice.key}
-                          severity={notice.severity}
-                          variant="outlined"
-                          action={(
-                            <Button
-                              component={RouterLink}
-                              to={`/modules/${notice.key === 'overdue' ? 'billing' : notice.key === 'bookings' ? 'bookings' : notice.key === 'checkouts' ? 'residents' : 'rooms'}`}
-                              color="inherit"
-                              size="small"
-                            >
-                              View
-                            </Button>
-                          )}
-                        >
-                          {notice.count} {notice.message}
-                        </Alert>
-                      ))}
-                    </Stack>
-                  ) : (
-                    <Typography color="text.secondary" sx={{ p: 1 }}>No operational alerts right now.</Typography>
-                  )}
-                </Paper>
-              </Grid>
-            </Grid>
-          </>
-        )}
-      </Container>
+          ) : (
+            <Paper variant="outlined" sx={{ p: 4, borderRadius: 1, textAlign: 'center' }}>
+              <Typography color="text.secondary" sx={{ mb: 1.5 }}>No rooms match these filters.</Typography>
+              <Button component={RouterLink} to="/modules/rooms" size="small">Manage rooms</Button>
+            </Paper>
+          )}
+        </Container>
+      </Box>
     </Box>
   );
 };
