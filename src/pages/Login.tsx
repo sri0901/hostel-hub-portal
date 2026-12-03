@@ -8,6 +8,8 @@ import {
   TextField,
 } from '@mui/material';
 import { useSnackbar } from 'notistack';
+import { demoAccounts } from '@/mocks/demoAccounts';
+import { mockConfig } from '@/mocks/mockConfig';
 import { authService } from '@/services/authService';
 import { useAuthStore } from '@/store/authStore';
 import BrandLogo from '@/components/BrandLogo';
@@ -17,8 +19,7 @@ const Login = () => {
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
   const setSession = useAuthStore((state) => state.setSession);
-  const showMockCredentials = import.meta.env.VITE_USE_MOCK_API === 'true' ||
-    (import.meta.env.DEV && !import.meta.env.VITE_API_URL);
+  const showMockCredentials = mockConfig.enabled;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [formData, setFormData] = useState({
@@ -110,9 +111,11 @@ const Login = () => {
           {showMockCredentials && (
             <div className="role-login__demo">
               <strong>Development demo accounts</strong>
-              <span>Admin: admin@hostelhub.com / Admin123!</span>
-              <span>Manager: manager@hostelhub.com / Manager123!</span>
-              <span>Resident: resident@hostelhub.com / Resident123!</span>
+              {demoAccounts.map(({ label, user, password }) => (
+                <span key={user.role}>
+                  {label}: {user.email} / {password}
+                </span>
+              ))}
             </div>
           )}
           <p className="role-login__register">

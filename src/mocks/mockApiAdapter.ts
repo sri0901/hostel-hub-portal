@@ -5,12 +5,8 @@ import {
   AxiosResponse,
 } from 'axios';
 import { Invitation, User } from '@/types';
-
-interface MockAccount {
-  user: User;
-  password?: string;
-  passwordHash?: string;
-}
+import { demoAccounts } from './demoAccounts';
+import type { MockAccount } from './demoAccounts';
 
 interface AuthPayload {
   email?: string;
@@ -153,53 +149,9 @@ const persistDatabase = (data: MockDatabase): void => {
 const isResourceName = (value: string): value is ResourceName =>
   resourceNames.some((name) => name === value);
 
-const demoEmail = 'admin@hostelhub.com';
-const demoAccount: MockAccount = {
-  user: {
-    id: 'demo-admin',
-    email: demoEmail,
-    fullName: 'Hostel Hub Admin',
-    phone: '+91 98765 43210',
-    role: 'admin',
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-  },
-  password: 'Admin123!',
-};
-
-const managerEmail = 'manager@hostelhub.com';
-const managerDemoAccount: MockAccount = {
-  user: {
-    id: 'demo-manager',
-    email: managerEmail,
-    fullName: 'Hostel Hub Manager',
-    phone: '+91 98765 43216',
-    role: 'manager',
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-  },
-  password: 'Manager123!',
-};
-
-const residentEmail = 'resident@hostelhub.com';
-const residentDemoAccount: MockAccount = {
-  user: {
-    id: 'user-1001',
-    email: residentEmail,
-    fullName: 'Ananya Rao',
-    phone: '+91 98765 43210',
-    role: 'resident',
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-  },
-  password: 'Resident123!',
-};
-
-const accounts = new Map<string, MockAccount>([
-  [demoEmail, demoAccount],
-  [managerEmail, managerDemoAccount],
-  [residentEmail, residentDemoAccount],
-]);
+const accounts = new Map<string, MockAccount>(
+  demoAccounts.map((account) => [account.user.email.toLowerCase(), account])
+);
 const tokens = new Map<string, string>();
 let nextId = 1;
 

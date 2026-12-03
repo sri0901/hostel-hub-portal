@@ -1,5 +1,5 @@
 import { api } from './apiClient';
-import { User, AuthState } from '@/types';
+import { User } from '@/types';
 
 export interface LoginRequest {
   email: string;

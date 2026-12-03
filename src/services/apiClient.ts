@@ -1,19 +1,16 @@
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
-import { mockApiAdapter } from './mockApiAdapter';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001';
-const useMockApi =
-  import.meta.env.VITE_USE_MOCK_API === 'true' ||
-  (import.meta.env.DEV && !import.meta.env.VITE_API_URL);
+import { appConfig } from '@/config/appConfig';
+import { mockApiAdapter } from '@/mocks/mockApiAdapter';
+import { mockConfig } from '@/mocks/mockConfig';
 
 const apiClient: AxiosInstance = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: appConfig.apiBaseUrl,
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-if (useMockApi) {
+if (mockConfig.enabled) {
   apiClient.defaults.adapter = mockApiAdapter;
 }
 
